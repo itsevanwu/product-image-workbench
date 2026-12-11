@@ -4,9 +4,14 @@
 
 [进入工作室（需登录）](https://wuxuefeng.cloud/workbench) · [走一遍制作流程](#从原图到交付) · [在本地运行](#在本地运行) · [作者主页](https://wuxuefeng.cloud/)
 
-![同一只琥珀色香水瓶的四种构图，从左到右为白底商品主图、梳妆台场景图、左侧留白的横幅和竖版社媒广告图](doc/images/amber-four-uses.webp)
+**先看仓库里的三张商品实拍。** 开工前，编辑要判断哪些细节能从照片里核实，哪些需要补拍。
 
-*四种构图共用[工作室封面的香水瓶](public/studio/amber-study.webp)。这张 AI 配图专为 README 制作，展示各渠道的取景。[查看配图提示词](doc/images/amber-four-uses.prompt.txt)。*
+| 透明香水瓶 · 看轮廓 | 单色指甲油 · 看裁切 | 四个色号 · 选定商品 |
+| --- | --- | --- |
+| ![透明香水瓶放在木纹表面](data/main-image-review-samples/04-transparent-perfume-bottle.jpg) | ![横放的指甲油瓶，瓶盖左端超出画面](data/main-image-review-samples/08-nail-polish-cropped-cap.jpg) | ![四瓶不同色号的指甲油并排陈列](data/main-image-review-samples/12-opi-nail-polish-assortment.jpg) |
+| 透明玻璃的边缘能和木纹分开吗？沿着瓶肩看一圈。 | 瓶盖有一截在画外。要交付完整主图，就需要补拍。 | 如果只上架其中一个色号，先单独拍清那一瓶。 |
+
+照片从左到右由 Santeri Viinamäki、Romina Campos、Ruth Johnston 拍摄。[样本目录](data/main-image-review-samples/README.md)列有每张照片的来源、许可和另外九张实拍的观察点。
 
 ## 我们的灵感
 
@@ -15,6 +20,10 @@
 还有一些地方，一处都不能变。瓶盖有多宽，玻璃是什么颜色，标签上印的是哪几个字，都要能回到实拍里逐项核对。于是我们把原图留在每个项目里，把用途放在生成按钮前，把「对照原图」放在交付按钮旁。即使只需要一张横幅，也可以只做、只审、只下载这一张。
 
 ## 四种成片分别怎么用
+
+![同一只琥珀色香水瓶的四种构图，从左到右为白底商品主图、梳妆台场景图、左侧留白的横幅和竖版社媒广告图](doc/images/amber-four-uses.webp)
+
+*四种构图共用[工作室封面的香水瓶](public/studio/amber-study.webp)。这张 AI 配图专为 README 制作，展示各渠道的取景。[查看配图提示词](doc/images/amber-four-uses.prompt.txt)。*
 
 每个选中的用途生成一张。下面是工作室内置模板的默认画幅，点击名称可以看完整的制作要求。
 
@@ -31,15 +40,6 @@
 2. **确定基准图。** 点「开始原图审核」。审核通过即可选用途。背景或曝光可修时，先确认修复范围，再点「对照原图复审」。若瓶盖被裁掉、标识被手挡住，按审核意见补拍，在原项目换图后重新审核。
 3. **选择这次要做的图。** 工作室显示每种用途的画幅和进度，之后还能补选。某张生成失败可以单独重做。已有图片但终审中断时，点「仅重试终审」可沿用这张图。
 4. **逐张审片，下载 WebP。** 终审完成后点「对照原图」，两边的图片都能打开大图。先看轮廓、颜色和材质，再读商标与包装小字。确认无误点「确认可交付」，有问题点「退回此图」。模型建议退回时，编辑仍可选「仍然保留并交付」，系统会同时保留模型意见和人工决定。放行无需备注，之后可以撤回下载权限，已下载的文件仍由接收者保留。
-
-**原图审核具体在看什么？** 下面是三张可用来练习的实拍。图下列出的是人工观察点，实际审核结论取决于输入和模型。
-
-| 看轮廓 | 看裁切 | 看目标商品 |
-| --- | --- | --- |
-| ![透明香水瓶放在木纹表面](data/main-image-review-samples/04-transparent-perfume-bottle.jpg) | ![横放的指甲油瓶，瓶盖左端超出画面](data/main-image-review-samples/08-nail-polish-cropped-cap.jpg) | ![四瓶不同色号的指甲油并排陈列](data/main-image-review-samples/12-opi-nail-polish-assortment.jpg) |
-| 透明玻璃的边缘能和木纹分开吗？沿着瓶肩看一圈。 | 瓶盖有一截在画外。要交付完整主图，就需要补拍。 | 如果只上架其中一个色号，先单独拍清那一瓶。 |
-
-照片从左到右由 Santeri Viinamäki、Romina Campos、Ruth Johnston 拍摄。[样本目录](data/main-image-review-samples/README.md)列有每张照片的来源、许可和另外九张实拍的观察点。
 
 **回来继续做。** 同一浏览器可在项目档案中按名称搜索，查看图片、审核意见和交付状态。生产站点使用团队入口凭据，项目访问权绑定浏览器 Cookie。清除 Cookie 或换设备会失去原项目入口。首页的「单图预审」适合临时看一张照片，完整制作和交付请从项目进入。
 
