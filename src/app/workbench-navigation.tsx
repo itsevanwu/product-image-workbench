@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const features = [
   { href: "/", label: "主图审核" },
+  { href: "/product-images", label: "商品套图" },
   { href: "/skills", label: "Skill 管理" },
 ] as const;
 

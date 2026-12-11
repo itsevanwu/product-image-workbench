@@ -11,7 +11,7 @@ const checks = [
   ["画面可复用", "检查背景、曝光和留白是否影响后续出图。"],
 ];
 
-export function UploadPanel({
+export function ImageUpload({
   onChoose,
   onDropFile,
 }: {
@@ -21,43 +21,46 @@ export function UploadPanel({
   const [dragging, setDragging] = useState(false);
 
   return (
-    <div className="main-image-start">
-      <section
-        aria-label="上传区域"
-        className="main-image-upload"
-        data-dragging={dragging}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={(event) => {
-          if (
-            !(event.relatedTarget instanceof Node) ||
-            !event.currentTarget.contains(event.relatedTarget)
-          ) {
-            setDragging(false);
-          }
-        }}
-        onDrop={(event) => {
-          event.preventDefault();
+    <section
+      aria-label="上传区域"
+      className="main-image-upload"
+      data-dragging={dragging}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        if (
+          !(event.relatedTarget instanceof Node) ||
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
           setDragging(false);
-          const file = event.dataTransfer.files[0];
-          if (file) onDropFile(file);
-        }}
-      >
-        <span className="upload-symbol" aria-hidden="true">
-          ↑
-        </span>
-        <h2>上传商品原图</h2>
-        <p>拖放一张图片，或从设备选择。</p>
-        <Button className="workbench-primary" onPress={onChoose}>
-          选择图片
-        </Button>
-        <span className="upload-formats">
-          JPEG、PNG、WebP · 单张不超过 8 MB
-        </span>
-      </section>
+        }
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragging(false);
+        const file = event.dataTransfer.files[0];
+        if (file) onDropFile(file);
+      }}
+    >
+      <span className="upload-symbol" aria-hidden="true">
+        ↑
+      </span>
+      <h2>上传商品原图</h2>
+      <p>拖放一张图片，或从设备选择。</p>
+      <Button className="workbench-primary" onPress={onChoose}>
+        选择图片
+      </Button>
+      <span className="upload-formats">JPEG、PNG、WebP · 单张不超过 8 MB</span>
+    </section>
+  );
+}
 
+export function UploadPanel(props: Parameters<typeof ImageUpload>[0]) {
+  return (
+    <div className="main-image-start">
+      <ImageUpload {...props} />
       <aside className="main-image-checks">
         <h2>审核标准</h2>
         <ul>
@@ -76,8 +79,8 @@ export function UploadPanel({
   );
 }
 
-export function useImageUrl(file?: File) {
-  const [preview, setPreview] = useState<{ file: File; url: string }>();
+export function useImageUrl(file?: Blob) {
+  const [preview, setPreview] = useState<{ file: Blob; url: string }>();
   useEffect(() => {
     if (!file) return;
     const url = URL.createObjectURL(file);

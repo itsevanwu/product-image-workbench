@@ -14,6 +14,19 @@
   background: var(--surface);
 }
 
+.list section + section {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.list h2 {
+  padding: 8px 10px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
 .skillButton {
   display: flex;
   justify-content: space-between;
@@ -77,6 +90,42 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.metadata {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.metadata label {
+  display: grid;
+  gap: 5px;
+}
+
+.metadata input:not([type="checkbox"]),
+.metadata select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #b9c6d8;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.metadata .enabled {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+}
+
+.metadata input:focus-visible,
+.metadata select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
 }
 
 .markdownInput {
@@ -167,8 +216,8 @@
   .layout {
     grid-template-columns: 1fr;
   }
-  .list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .metadata {
+    grid-template-columns: 1fr;
   }
   .editor {
     padding: 16px 14px;

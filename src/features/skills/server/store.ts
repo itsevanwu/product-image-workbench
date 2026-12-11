@@ -1,6 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { z } from "zod";
 import {
   mainImageRepairSkill,
@@ -11,6 +9,14 @@ import {
   type SkillDefinition,
   type SkillView,
 } from "../contracts";
+import {
+  readOptional,
+  serializeSkillWrite,
+  skillRevision,
+  SkillStoreError,
+  storageDirectory,
+  writeSkillFile,
+} from "./storage";
 
 const skillDefinitions: readonly SkillDefinition[] = [
   mainImageReviewSkill,
@@ -39,42 +45,12 @@ const legacyLabels: Record<string, string> = {
   validation: "修复说明校验",
 };
 
-export class SkillStoreError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-function storageDirectory() {
-  // Saved Skill text is runtime data and must stay outside the release bundle.
-  return resolve(
-    /* turbopackIgnore: true */ process.env.WORKBENCH_SKILLS_DIR ||
-      "data/skills",
-  );
-}
-
-async function readOptional(path: string) {
-  try {
-    return await readFile(path, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return undefined;
-  }
-}
-
 function skillView(
   definition: SkillDefinition,
   markdown: string,
   version: number,
 ): SkillView {
-  const revision = createHash("sha256")
-    .update(String(version))
-    .update("\0")
-    .update(markdown)
-    .digest("base64url");
+  const revision = skillRevision(version, markdown);
   const { id, label, description } = definition;
   return { id, label, description, markdown, revision, version };
 }
@@ -122,11 +98,6 @@ export function listSkills() {
   return Promise.all(skillDefinitions.map(getSkill));
 }
 
-// Serialize writes so simultaneous saves cannot both succeed for one version.
-const processState = globalThis as typeof globalThis & {
-  workbenchSkillWrite?: Promise<void>;
-};
-
 export function updateSkill(id: string, revision: string, markdown: string) {
   const definition = skillDefinitions.find((item) => item.id === id);
   if (!definition) throw new SkillStoreError(404, "找不到这个 Skill。");
@@ -137,42 +108,18 @@ export function updateSkill(id: string, revision: string, markdown: string) {
     );
   }
 
-  const write = (processState.workbenchSkillWrite ?? Promise.resolve()).then(
-    async () => {
-      const current = await getSkill(definition);
-      if (current.revision !== revision) {
-        throw new SkillStoreError(409, "这份文档已更新，请重新载入后再保存。");
-      }
-      if (current.markdown === markdown) return current;
+  return serializeSkillWrite(async () => {
+    const current = await getSkill(definition);
+    if (current.revision !== revision) {
+      throw new SkillStoreError(409, "这份文档已更新，请重新载入后再保存。");
+    }
+    if (current.markdown === markdown) return current;
 
-      const version = current.version + 1;
-      const directory = storageDirectory();
-      const path = join(directory, `${definition.id}.md`);
-      const temporary = join(
-        directory,
-        `.${definition.id}-${randomUUID()}.tmp`,
-      );
-      await mkdir(directory, { recursive: true });
-      try {
-        await writeFile(
-          temporary,
-          `<!-- workbench-skill-version: ${version} -->\n\n${markdown}`,
-          {
-            encoding: "utf8",
-            flag: "wx",
-            mode: 0o600,
-          },
-        );
-        await rename(temporary, path);
-      } finally {
-        await rm(temporary, { force: true });
-      }
-      return skillView(definition, markdown, version);
-    },
-  );
-  processState.workbenchSkillWrite = write.then(
-    () => undefined,
-    () => undefined,
-  );
-  return write;
+    const version = current.version + 1;
+    await writeSkillFile(
+      join(storageDirectory(), `${definition.id}.md`),
+      `<!-- workbench-skill-version: ${version} -->\n\n${markdown}`,
+    );
+    return skillView(definition, markdown, version);
+  });
 }

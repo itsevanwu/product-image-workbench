@@ -3,6 +3,8 @@ import OpenAI from "openai";
 import sharp from "sharp";
 import { maxImageBytes } from "../contracts";
 
+export const imageEditModel = "gpt-image-2.6-sunburst";
+
 export class RequestError extends Error {
   constructor(
     public status: number,
@@ -108,9 +110,12 @@ export function imageInput(bytes: Buffer) {
   } as const;
 }
 
-export function getOpenAI() {
+export function getOpenAI(operation = "审核") {
   if (!process.env.OPENAI_API_KEY?.trim()) {
-    throw new RequestError(503, "审核服务尚未配置，请检查开发环境的 API Key。");
+    throw new RequestError(
+      503,
+      `${operation}服务尚未配置，请检查开发环境的 API Key。`,
+    );
   }
   return new OpenAI({ maxRetries: 0 });
 }
@@ -126,7 +131,7 @@ export function errorResponse(error: unknown, operation: string) {
     );
   }
   if (error instanceof OpenAI.APIError) {
-    console.error("Main image provider request failed", {
+    console.error("Workbench provider request failed", {
       operation,
       status: error.status,
       code: error.code,
@@ -145,7 +150,7 @@ export function errorResponse(error: unknown, operation: string) {
       );
     }
   } else {
-    console.error("Main image request failed", {
+    console.error("Workbench request failed", {
       operation,
       kind: error instanceof Error ? error.name : "Unknown",
     });

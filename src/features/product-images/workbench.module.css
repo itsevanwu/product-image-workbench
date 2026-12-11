@@ -1,0 +1,121 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.options,
+.result {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.options h2,
+.results h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.types {
+  margin-block: 10px 17px;
+}
+
+.types li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.types strong,
+.placeholder h3 {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.types p,
+.types span,
+.placeholder p,
+.catalogNotice {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.types span {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalogNotice {
+  margin-block: 12px;
+}
+
+.catalogNotice a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.catalogNotice button {
+  margin-top: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.results {
+  margin-top: 28px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.result {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 12px;
+}
+
+.result > :is(a, button) {
+  justify-self: start;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.placeholder {
+  display: grid;
+  min-height: 118px;
+  align-content: center;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--canvas);
+}
+
+.placeholder .failure {
+  color: #9d2c25;
+}
+
+@media (max-width: 680px) {
+  .layout,
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+}

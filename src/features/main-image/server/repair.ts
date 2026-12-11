@@ -4,11 +4,16 @@ import { z } from "zod";
 import { getSkill } from "@/features/skills/server/store";
 import { maxImageBytes, maxRepairNoteLength } from "../contracts";
 import { verifyRepairTicket } from "./repair-ticket";
-import { getOpenAI, readForm, readImage, RequestError } from "./requests";
+import {
+  getOpenAI,
+  imageEditModel,
+  readForm,
+  readImage,
+  RequestError,
+} from "./requests";
 import {
   mainImageRepairSkill,
   mainImageReviewSkill,
-  repairModel,
   reviewModel,
 } from "./skill-definitions";
 
@@ -89,7 +94,7 @@ export async function repairMainImage(request: Request) {
 
   const result = await getOpenAI().images.edit(
     {
-      model: repairModel,
+      model: imageEditModel,
       image: await toFile(image.bytes, "source.webp", { type: "image/webp" }),
       n: 1,
       quality: "medium",

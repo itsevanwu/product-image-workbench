@@ -17,4 +17,3 @@ export const mainImageRepairSkill = {
 } satisfies SkillDefinition;
 
 export const reviewModel = "gpt-6.1-terra";
-export const repairModel = "gpt-image-2.6-sunburst";
