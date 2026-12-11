@@ -16,4 +16,5 @@ export const mainImageRepairSkill = {
   defaultMarkdown: repairMarkdown,
 } satisfies SkillDefinition;
 
-export const reviewModel = "gpt-6.1-terra";
+export const reviewModel =
+  process.env.OPENAI_REVIEW_MODEL?.trim() || "gpt-6.1-terra";

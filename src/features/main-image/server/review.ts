@@ -26,6 +26,15 @@ export async function reviewMainImage(request: Request): Promise<ReviewResult> {
     form.has("reference") ? readImage(form, "reference") : undefined,
     getSkill(mainImageReviewSkill),
   ]);
+  return reviewSourceImage(image, reference, skill, request.signal);
+}
+
+export async function reviewSourceImage(
+  image: { bytes: Buffer; fingerprint: string },
+  reference: { bytes: Buffer } | undefined,
+  skill: Awaited<ReturnType<typeof getSkill>>,
+  signal: AbortSignal,
+): Promise<ReviewResult> {
   const result = await getOpenAI().responses.parse(
     {
       model: reviewModel,
@@ -65,7 +74,7 @@ export async function reviewMainImage(request: Request): Promise<ReviewResult> {
         ),
       },
     },
-    { timeout: 60_000, signal: request.signal },
+    { timeout: 60_000, signal },
   );
   if (!result.output_parsed || result.status !== "completed") {
     throw new RequestError(502, "审核服务未返回完整意见，请重试或换图。");

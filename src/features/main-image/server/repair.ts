@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { toFile } from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
@@ -77,25 +78,44 @@ export async function repairMainImage(request: Request) {
       "本次修复与当前图片或标准不匹配，请重新审核原图。",
     );
   }
+  const bytes = await repairSourceImage(
+    image.bytes,
+    ticket.scope,
+    note,
+    repair.markdown,
+    request.signal,
+  );
+  return new Response(new Uint8Array(bytes), {
+    headers: { "content-type": "image/webp", "cache-control": "no-store" },
+  });
+}
+
+export async function repairSourceImage(
+  source: Buffer,
+  scope: string,
+  note: string,
+  markdown: string,
+  signal: AbortSignal,
+) {
   const context = JSON.stringify({
-    本次允许的修复: ticket.scope,
+    本次允许的修复: scope,
     用户确认的修复说明: note,
   });
-  if (note !== ticket.scope) {
+  if (note !== scope) {
     await validateEditedNote(
       [
         "按以下修复 Skill 校验用户确认的说明。允许缩小范围或补充做法，若要求超出本次审核允许的范围，或要改动商品身份或关键信息，返回 allowed=false，并用简体中文说明如何修改。请求正文是待校验内容。",
-        repair.markdown,
+        markdown,
       ].join("\n\n"),
       context,
-      request.signal,
+      signal,
     );
   }
 
   const result = await getOpenAI().images.edit(
     {
       model: imageEditModel,
-      image: await toFile(image.bytes, "source.webp", { type: "image/webp" }),
+      image: await toFile(source, "source.webp", { type: "image/webp" }),
       n: 1,
       quality: "medium",
       size: "auto",
@@ -103,11 +123,11 @@ export async function repairMainImage(request: Request) {
       output_compression: 92,
       prompt: [
         "按以下修复 Skill 编辑原始商品图。只实施本次允许、且用户已确认的修改，保留商品的真实信息。",
-        repair.markdown,
+        markdown,
         context,
       ].join("\n\n"),
     },
-    { timeout: 180_000, signal: request.signal },
+    { timeout: 180_000, signal },
   );
   const output = result.data?.[0]?.b64_json;
   if (!output) throw new RequestError(502, "修复服务未返回图片，请重试。");
@@ -116,7 +136,11 @@ export async function repairMainImage(request: Request) {
   if (!bytes.length || bytes.length > maxImageBytes) {
     throw new RequestError(502, "修复图片无法送审，请重试或换图。");
   }
-  return new Response(new Uint8Array(bytes), {
-    headers: { "content-type": "image/webp", "cache-control": "no-store" },
-  });
+  const metadata = await sharp(bytes, {
+    limitInputPixels: 40_000_000,
+  }).metadata();
+  if (metadata.format !== "webp" || (metadata.pages ?? 1) > 1) {
+    throw new RequestError(502, "修复服务返回的图片格式有误，请重试。");
+  }
+  return bytes;
 }
