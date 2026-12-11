@@ -60,15 +60,23 @@ export function ProjectDetailView({ id }: { id: string }) {
             </p>
           </header>
           <ol className={s.steps} aria-label="项目进度">
-            {steps.map(([stage, label], i) => (
-              <li
-                className={s.step}
-                key={stage}
-                aria-current={stage === project.stage ? "step" : undefined}
-              >
-                <span>0{i + 1}</span> {label}
-              </li>
-            ))}
+            {steps.map(([stage, label], i) => {
+              const currentIndex = steps.findIndex(
+                ([stageKey]) => stageKey === project.stage,
+              );
+              const isCompleted = i < currentIndex;
+              return (
+                <li
+                  className={s.step}
+                  key={stage}
+                  aria-current={stage === project.stage ? "step" : undefined}
+                  data-completed={isCompleted || undefined}
+                >
+                  <span className={s.stepIndex}>0{i + 1}</span>
+                  <span>{label}</span>
+                </li>
+              );
+            })}
           </ol>
           {error && (
             <p role="alert" className={s.error}>

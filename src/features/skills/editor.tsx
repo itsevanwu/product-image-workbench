@@ -255,12 +255,12 @@ export function SkillEditor() {
               {data.editable && (
                 <button
                   type="button"
-                  className={styles.skillButton}
+                  className={`${styles.skillButton} ${styles.addSkillButton}`}
                   aria-current={creating || undefined}
                   disabled={saving}
                   onClick={() => select(newSkillId)}
                 >
-                  新增生成 Skill
+                  <span>+ 新增生成 Skill</span>
                 </button>
               )}
             </section>
