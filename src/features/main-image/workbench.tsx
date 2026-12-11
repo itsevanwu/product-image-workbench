@@ -1,5 +1,6 @@
 "use client";
 
+import { useImageUrl } from "@/components/studio/use-image-url";
 import { Button } from "@heroui/react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -12,7 +13,6 @@ import {
   ImagePreview,
   ReviewReply,
   UploadPanel,
-  useImageUrl,
 } from "./ui-parts";
 
 type Stage = "review" | "repair" | "comparison";
@@ -186,8 +186,9 @@ export function MainImageWorkbench() {
     <main className="workbench-width workbench-page">
       <div className="workbench-title">
         <div>
-          <h1>主图审核</h1>
-          <p>检查原图能否作为后续出图的商品基准图。</p>
+          <span className="studio-kicker">SOURCE PROOF</span>
+          <h1>单图预审</h1>
+          <p>临时检查原图质量。此处结果不会保存，完整制作请在创作空间新建项目。</p>
         </div>
         {source && (
           <Button variant="outline" onPress={chooseImage}>

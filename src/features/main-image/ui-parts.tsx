@@ -2,7 +2,7 @@
 
 import { Button, Card } from "@heroui/react";
 import Image from "next/image";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { Finding, ReviewResult } from "./contracts";
 
 const checks = [
@@ -77,17 +77,6 @@ export function UploadPanel(props: Parameters<typeof ImageUpload>[0]) {
       </aside>
     </div>
   );
-}
-
-export function useImageUrl(file?: Blob) {
-  const [preview, setPreview] = useState<{ file: Blob; url: string }>();
-  useEffect(() => {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    setPreview({ file, url });
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-  return preview?.file === file ? preview?.url : undefined;
 }
 
 export function ImagePreview({

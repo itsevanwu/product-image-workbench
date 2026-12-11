@@ -1,0 +1,40 @@
+.dialog {
+  width: min(94vw, 1100px);
+  max-height: 90dvh;
+  margin: auto;
+  padding: clamp(16px, 3vw, 34px);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: auto;
+}
+.dialog::backdrop {
+  background: rgb(22 25 19 / 66%);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+.pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 57dvh;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--paper);
+}
+.pair figcaption {
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-size: var(--type-small);
+}

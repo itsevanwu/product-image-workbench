@@ -1,5 +1,5 @@
-import { ProductImagesWorkbench } from "@/features/product-images/workbench";
+import { redirect } from "next/navigation";
 
 export default function ProductImagesPage() {
-  return <ProductImagesWorkbench />;
+  redirect("/#projects");
 }

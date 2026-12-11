@@ -1,0 +1,47 @@
+/* Stillroom uses uncoated paper, dark type and copper accents throughout. */
+:root {
+  color-scheme: light;
+  --canvas: #faf9f6;
+  --surface: #fffefa;
+  --paper: #f0ebe2;
+  --paper-deep: #e8dfd1;
+  --ink: #26251f;
+  --muted: #625e55;
+  --subtle: #746e63;
+  --line: #dbd6cd;
+  --line-strong: #b7ab9c;
+  --accent: #a64327;
+  --accent-hover: #81351f;
+  --accent-tint: #f4e6dd;
+  --on-accent: #fffaf3;
+  --positive: #2e6248;
+  --positive-tint: #e8f0e7;
+  --negative: #963d32;
+  --negative-tint: #f9e9e3;
+  --warning: #795923;
+  --warning-tint: #f5eedc;
+  --font-body:
+    -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --font-display:
+    "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "SimSun",
+    Georgia, serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --type-small: 0.8125rem;
+  --type-body: 0.9375rem;
+  --type-heading: clamp(1.55rem, 3vw, 2rem);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-sm: 3px;
+  --radius: 7px;
+  --radius-lg: 12px;
+  --content-width: 1256px;
+  --gutter: clamp(18px, 4.8vw, 80px);
+  --focus-ring: 2px solid var(--accent);
+  --motion: 160ms ease-out;
+}

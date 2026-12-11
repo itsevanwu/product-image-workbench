@@ -10,7 +10,7 @@
   gap: 4px;
   padding: 8px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -33,7 +33,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 12px 10px;
   color: var(--ink);
   font-size: 14px;
@@ -50,15 +50,15 @@
 
 .skillButton:hover,
 .skillButton[aria-current="true"] {
-  background: var(--pale-blue);
-  color: var(--blue);
+  background: var(--accent-tint);
+  color: var(--accent);
 }
 
 .editor {
   min-width: 0;
   padding: 20px 24px 24px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -110,8 +110,8 @@
 .metadata select {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid #b9c6d8;
-  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -124,7 +124,7 @@
 
 .metadata input:focus-visible,
 .metadata select:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
@@ -134,8 +134,8 @@
   min-height: 420px;
   resize: vertical;
   padding: 14px 16px;
-  border: 1px solid #b9c6d8;
-  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font-family: ui-monospace, "SF Mono", Menlo, "PingFang SC", monospace;
@@ -145,7 +145,7 @@
 
 .markdownInput:focus-visible,
 .skillButton:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
@@ -183,7 +183,7 @@
 }
 
 .document a {
-  color: var(--blue);
+  color: var(--accent);
   text-decoration: underline;
 }
 
@@ -202,9 +202,9 @@
 .saved {
   margin-bottom: 12px;
   padding: 8px 12px;
-  border-radius: 8px;
-  background: #e4f5e9;
-  color: #156438;
+  border-radius: var(--radius);
+  background: var(--positive-tint);
+  color: var(--positive);
   font-size: 14px;
 }
 

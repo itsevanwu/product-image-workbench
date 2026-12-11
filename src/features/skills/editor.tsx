@@ -223,8 +223,9 @@ export function SkillEditor() {
     <main className="workbench-width workbench-page">
       <div className="workbench-title">
         <div>
-          <h1>Skill 管理</h1>
-          <p>每个 Skill 是一份 Markdown 文档，保存后用于下一次模型调用。</p>
+          <span className="studio-kicker">STUDIO GUIDE</span>
+          <h1>制作指南</h1>
+          <p>查阅原图审核、修复与各类成片使用的制作说明。</p>
         </div>
       </div>
       {!selected &&
@@ -322,7 +323,7 @@ export function SkillEditor() {
               )}
             </div>
             {!data.editable && (
-              <p className={styles.readOnly}>在本地 dev 可以编辑 Skill。</p>
+              <p className={styles.readOnly}>此环境提供规则预览，编辑功能在本地开发环境开放。</p>
             )}
             {notice && (
               <div
