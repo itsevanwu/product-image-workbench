@@ -10,10 +10,12 @@ export default function getNextConfig(phase: string): NextConfig {
   const basePath = process.env.WORKBENCH_BASE_PATH;
   return {
     ...(basePath ? { basePath, output: "standalone" } : {}),
+    env: { NEXT_PUBLIC_WORKBENCH_BASE_PATH: basePath ?? "" },
     cacheComponents: true,
     partialPrefetching: true,
     turbopack: {
       rules: {
+        "*.skill.md": { type: "text" },
         "*.css": {
           loaders: ["@tailwindcss/turbopack"],
           as: "*.css",
