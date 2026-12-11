@@ -4,11 +4,11 @@ Next.js App Router、TypeScript、HeroUI v3 和 Tailwind CSS v4 的项目骨架�
 
 ## 本地开发
 
-使用 Node.js 22.13 及以上的 22.x 版本，或 Node.js 24 及以上版本。pnpm 版本见 `package.json` 的 `packageManager` 字段。
+使用 Node.js 22.13 及以上的 22.x 版本，或 Node.js 24 及以上版本。首次安装用 `npx` 运行项目锁定的 pnpm 版本。
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm dev
+npx --yes pnpm@11.25.0 install --frozen-lockfile
+npm run dev
 ```
 
 打开 [http://localhost:3000](http://localhost:3000) 查看起始页。
@@ -20,8 +20,8 @@ pnpm dev
 ## 检查
 
 ```bash
-pnpm lint
-pnpm typecheck
-pnpm db:validate
-pnpm build
+npm run lint
+npm run typecheck
+npm run db:validate
+npm run build
 ```
