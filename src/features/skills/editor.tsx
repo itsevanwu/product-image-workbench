@@ -191,7 +191,7 @@ export function SkillEditor() {
       );
       setActiveId(skill.id);
       setEditing(false);
-      setNotice({ message: `已保存 v${skill.version}，下次调用生效。` });
+      setNotice({ message: "已保存，下次调用生效。" });
     } catch {
       setNotice({ message: "暂时无法保存，草稿已保留。", error: true });
     } finally {
@@ -210,11 +210,7 @@ export function SkillEditor() {
         onClick={() => select(skill.id)}
       >
         <span>{skill.label}</span>
-        <span>
-          {"enabled" in skill && !skill.enabled
-            ? "已停用"
-            : `v${skill.version}`}
-        </span>
+        {"enabled" in skill && !skill.enabled && <span>已停用</span>}
       </button>
     );
   }
@@ -277,16 +273,15 @@ export function SkillEditor() {
           >
             <div className={styles.heading}>
               {selected ? (
-                <p>
-                  {selected.description} <span>v{selected.version}</span>
+                <div>
+                  <h2>{selected.label}</h2>
                   {generation && (
-                    <span>
-                      {" "}
-                      · {aspectRatios[generation.size]} ·{" "}
+                    <p>
+                      {aspectRatios[generation.size]} ·{" "}
                       {generation.enabled ? "已启用" : "已停用"}
-                    </span>
+                    </p>
                   )}
-                </p>
+                </div>
               ) : (
                 <h2>新增生成 Skill</h2>
               )}

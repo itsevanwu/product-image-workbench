@@ -87,9 +87,6 @@ export function OutputCard({
               ))}
             </ul>
           )}
-          <p className={s.meta}>
-            {o.review.skill.label} · v{o.review.skill.version}
-          </p>
         </div>
       )}
       {canDecide && (
