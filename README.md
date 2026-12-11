@@ -2,6 +2,8 @@
 
 物影工作室面向需要为同一件商品制作多个渠道素材的电商编辑。创建项目时上传一次照片，原图审核、修复复审、按用途生成、逐张终审和人工放行都在项目内完成。批准的素材以 WebP 交付。刷新页面或重启服务后可以接着做。
 
+[在线工作室（需登录）](https://wuxuefeng.cloud/workbench) · [作者主页](https://wuxuefeng.cloud/)
+
 ## 启动本地工作室
 
 需要 Node.js 22.13 以上的 22.x 或 Node.js 24 以上，以及 PostgreSQL。仓库在这台 Mac 上已有独立的开发数据库。
@@ -34,6 +36,10 @@ npm run dev
 | `WORKBENCH_USER`、`WORKBENCH_PASSWORD` | 生产站点的 HTTP Basic 入口用户名和强随机密码。仅经 HTTPS 对外使用。开发默认绑定本机，两个值均空时免登录。 |
 | `WORKBENCH_BASE_PATH` | 构建阶段指定生产路径前缀，现有部署使用 `/workbench`。变更后需要重新构建。 |
 | `WORKBENCH_SKILLS_DIR` | 制作规范、审核规则及其覆盖文件的目录。生产建议指向跨版本保留的绝对路径。线上编辑接口只读。 |
+
+公开仓库只提供 [.env.example](.env.example)。真实登录密码、数据库连接和模型密钥由部署者单独保管。
+
+生产站点在 Nginx 和应用两层检查同一组工作室凭据。这样即使回滚到旧应用，入口保护仍然有效。在 Ubuntu 主机上通过 `sudo python3 deploy/install-login.py < .env.studio-login` 安装或轮换凭据。输入文件权限设为 0600，仅含 `WORKBENCH_USER` 和 `WORKBENCH_PASSWORD` 两行，密码可用 `secrets.token_urlsafe(32)` 生成。脚本保留生产环境文件的其他设置，并为 Nginx 写入密码哈希。轮换后重启应用；首次安装反向代理片段时先运行 `nginx -t`，再重载 Nginx。
 
 ## 实现与数据
 
