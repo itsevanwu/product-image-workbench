@@ -2,7 +2,7 @@ name: Workbench CI and deploy
 
 on:
   push:
-    branches: [DEV, main]
+    branches: [dev, main]
   pull_request:
     branches: [main]
   workflow_dispatch:

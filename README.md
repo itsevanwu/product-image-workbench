@@ -4,10 +4,10 @@ Next.js App Router、TypeScript、HeroUI v3、Tailwind CSS v4 和 Prisma 的项�
 
 ## 本地开发
 
-使用 `DEV` 分支和本地 PostgreSQL `workbench_dev`。使用 Node.js 22.13 及以上的 22.x 版本，或 Node.js 24 及以上版本。
+使用 `dev` 分支和本地 PostgreSQL `workbench_dev`。使用 Node.js 22.13 及以上的 22.x 版本，或 Node.js 24 及以上版本。
 
 ```bash
-git switch DEV
+git switch dev
 npx --yes pnpm@11.25.0 install --frozen-lockfile
 npm run db:dev:start
 npm run db:check
@@ -35,6 +35,6 @@ npm run db:validate
 npm run build
 ```
 
-推送 `DEV` 或向 `main` 提 PR 会运行检查及生产构建。合并到 `main` 时，GitHub Actions 构建独立发布包，通过生产环境的专用 SSH 密钥部署到 VPS。生产地址是 [wuxuefeng.cloud/workbench](https://wuxuefeng.cloud/workbench)。
+推送 `dev` 或向 `main` 提 PR 会运行检查及生产构建。合并到 `main` 时，GitHub Actions 构建独立发布包，通过生产环境的专用 SSH 密钥部署到 VPS。生产地址是 [wuxuefeng.cloud/workbench](https://wuxuefeng.cloud/workbench)。
 
 VPS 使用 systemd 运行 Next.js，Nginx 只转发 `/workbench` 路径。生产数据库为 `workbench_prod`，上传目录为 `/srv/product-image-workbench/uploads`。发布包不会包含运行时环境文件。应用发布失败时恢复上一个可用版本。
