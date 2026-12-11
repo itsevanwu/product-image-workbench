@@ -51,7 +51,7 @@ export function ProjectDetailView({ id }: { id: string }) {
       ) : (
         <>
           <header className={s.header}>
-            <span className={s.eyebrow}>PROJECT / 商品摄影项目</span>
+            <span className={s.eyebrow}>商品摄影项目</span>
             <h1 className={s.title}>{project.name}</h1>
             <p className={s.meta}>
               建于 {new Date(project.createdAt).toLocaleDateString("zh-CN")}
@@ -99,7 +99,7 @@ export function ProjectDetailView({ id }: { id: string }) {
               />
             ) : (
               <section className={s.panel}>
-                <span className={s.eyebrow}>02 / PRODUCTION</span>
+                <span className={s.eyebrow}>02 · 按用途制作</span>
                 <h2 className={s.panelTitle}>准备制作</h2>
                 <p className={s.note}>
                   基准图通过审核后，即可选择主图、场景图、横幅等用途。每张成片都可以单独审核和交付。
@@ -109,7 +109,7 @@ export function ProjectDetailView({ id }: { id: string }) {
           </div>
           {project.outputs.length > 0 && (
             <section className={s.section} aria-labelledby="outputs-heading">
-              <span className={s.eyebrow}>03—04 / REVIEW &amp; DELIVERY</span>
+              <span className={s.eyebrow}>03—04 · 成片与交付</span>
               <h2 id="outputs-heading" className={s.panelTitle}>
                 核对成片与交付
               </h2>

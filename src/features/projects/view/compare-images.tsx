@@ -26,7 +26,7 @@ export function CompareImages({
       <dialog ref={dialog} className={c.dialog} aria-labelledby={heading}>
         <div className={c.heading}>
           <div>
-            <span className={s.eyebrow}>CONTACT SHEET / 成片核对</span>
+            <span className={s.eyebrow}>成片核对</span>
             <h3 id={heading}>{name}</h3>
           </div>
           <button

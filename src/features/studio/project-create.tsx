@@ -102,7 +102,6 @@ export function ProjectCreate({
       >
         <div className={styles.dialogHead}>
           <div>
-            <span className="studio-kicker">PROJECT BRIEF</span>
             <h2 id="new-project-title">新建项目</h2>
           </div>
           <button

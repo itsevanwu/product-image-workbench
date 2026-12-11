@@ -219,7 +219,6 @@ export function SkillEditor() {
     <main className="workbench-width workbench-page">
       <div className="workbench-title">
         <div>
-          <span className="studio-kicker">STUDIO GUIDE</span>
           <h1>制作指南</h1>
           <p>查阅原图审核、修复与各类成片使用的制作说明。</p>
         </div>
