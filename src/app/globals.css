@@ -216,7 +216,7 @@
   margin-bottom: var(--space-6);
 }
 .workbench-title h1 {
-  margin: 8px 0 6px;
+  margin: 0 0 6px;
   font: 700 clamp(28px, 4vw, 42px) / 1.2 var(--font-display);
   letter-spacing: -0.03em;
 }
@@ -241,8 +241,9 @@
   font-size: 12.5px;
 }
 .studio-footer span {
-  font: 600 10.5px / 1.5 var(--font-mono);
-  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
 }
 .studio-footer span b {
   margin-inline: 5px;

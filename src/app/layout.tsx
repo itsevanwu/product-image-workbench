@@ -35,9 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
         <footer className="studio-footer workbench-width">
-          <span>
-            物影工作室 <b> / </b> STILLROOM STUDIO
-          </span>
+          <span>物影工作室</span>
           <nav aria-label="单项工具">
             <Link href="/review">单图预审</Link>
             <Link href="/skills">制作指南</Link>

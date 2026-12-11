@@ -30,9 +30,7 @@ export function HeaderLinks({
         <span className="workbench-mark">
           <StudioIcon name="aperture" width="24" height="24" />
         </span>
-        <span>
-          物影工作室<small>STILLROOM STUDIO</small>
-        </span>
+        <span>物影工作室</span>
       </Link>
       <nav aria-label="工作室导航" className="workbench-tabs">
         {links.map(({ href, label }) => (

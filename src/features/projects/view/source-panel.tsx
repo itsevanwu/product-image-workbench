@@ -33,7 +33,7 @@ export function SourcePanel({
   const busy = ["repairing", "reviewing"].includes(status);
   return (
     <section className={s.panel} aria-labelledby="source-heading">
-      <span className={s.eyebrow}>01 / SOURCE</span>
+      <span className={s.eyebrow}>01 · 基准图</span>
       <h2 id="source-heading" className={s.panelTitle}>
         核对商品基准图
       </h2>

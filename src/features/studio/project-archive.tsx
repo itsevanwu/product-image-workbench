@@ -31,7 +31,6 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
     >
       <div className={styles.sectionHead}>
         <div>
-          <span className="studio-kicker">PROJECT ARCHIVE</span>
           <h2 id="projects-heading">项目档案</h2>
         </div>
         <button

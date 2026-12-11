@@ -186,7 +186,6 @@ export function MainImageWorkbench() {
     <main className="workbench-width workbench-page">
       <div className="workbench-title">
         <div>
-          <span className="studio-kicker">SOURCE PROOF</span>
           <h1>单图预审</h1>
           <p>临时检查原图质量。此处结果不会保存，完整制作请在创作空间新建项目。</p>
         </div>

@@ -37,7 +37,7 @@
   background: var(--accent);
 }
 .intro h1 {
-  margin-block: clamp(18px, 2.2vw, 28px) 14px;
+  margin-block: 0 14px;
   font: 700 clamp(36px, 4.3vw, 64px) / 1.2 var(--font-display);
   letter-spacing: -0.045em;
   color: var(--ink);

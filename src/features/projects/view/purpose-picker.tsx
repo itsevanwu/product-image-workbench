@@ -49,7 +49,7 @@ export function PurposePicker({
   const ids = selection.filter((id) => !existing.has(id));
   return (
     <section className={s.panel} aria-labelledby="purpose-heading">
-      <span className={s.eyebrow}>02 / PRODUCTION</span>
+      <span className={s.eyebrow}>02 · 按用途制作</span>
       <h2 id="purpose-heading" className={s.panelTitle}>
         选择成片用途
       </h2>

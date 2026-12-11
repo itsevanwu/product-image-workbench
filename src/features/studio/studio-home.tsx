@@ -45,9 +45,6 @@ export function StudioHome() {
     <main className={`workbench-width ${styles.home}`}>
       <section aria-labelledby="studio-title" className={styles.hero}>
         <div className={styles.intro}>
-          <span className={styles.overline}>
-            <span aria-hidden="true" /> CREATIVE WORKSPACE
-          </span>
           <h1 id="studio-title">
             从一张原图，
             <br />
@@ -86,14 +83,12 @@ export function StudioHome() {
               <i aria-hidden="true" />
               工作室样片
             </span>
-            <b>STUDY N° 01</b>
           </figcaption>
         </figure>
       </section>
       <section className={styles.workflow} aria-labelledby="workflow-heading">
         <div className={styles.sectionHead}>
           <div>
-            <span className="studio-kicker">THE WORKFLOW</span>
             <h2 id="workflow-heading">制作流程</h2>
           </div>
           <Link className={styles.guideLink} href="/skills">
