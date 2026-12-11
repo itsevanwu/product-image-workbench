@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "db:validate": "prisma validate",
     "db:dev:start": "bash scripts/start-dev-db.sh",
-    "db:check": "node --env-file-if-exists=.env.dev scripts/check-db.mjs"
+    "db:check": "node --env-file-if-exists=.env.dev scripts/check-db.mjs",
+    "db:migrate": "node --env-file-if-exists=.env.dev scripts/migrate.mjs",
+    "test:workflow": "node --test --test-concurrency=1 scripts/testing/*.test.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

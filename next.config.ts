@@ -11,6 +11,7 @@ export default function getNextConfig(phase: string): NextConfig {
   return {
     ...(basePath ? { basePath, output: "standalone" } : {}),
     env: { NEXT_PUBLIC_WORKBENCH_BASE_PATH: basePath ?? "" },
+    serverExternalPackages: ["pg"],
     cacheComponents: true,
     partialPrefetching: true,
     turbopack: {
