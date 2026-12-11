@@ -1,25 +1,37 @@
-/* Stillroom uses uncoated paper, dark type and copper accents throughout. */
+/* Stillroom uses warm alabaster surfaces, tonal layering, dark ink and copper accents. */
 :root {
   color-scheme: light;
-  --canvas: #faf9f6;
-  --surface: #fffefa;
-  --paper: #f0ebe2;
-  --paper-deep: #e8dfd1;
-  --ink: #26251f;
-  --muted: #625e55;
-  --subtle: #746e63;
-  --line: #dbd6cd;
-  --line-strong: #b7ab9c;
+  --canvas: #f6f4ef;
+  --surface: #ffffff;
+  --surface-subtle: #fbfaf7;
+  --paper: #eeeadf;
+  --paper-deep: #e4ded0;
+  --ink: #22201b;
+  --muted: #666157;
+  --subtle: #827c70;
+  --line: rgba(34, 32, 27, 0.08);
+  --line-strong: rgba(34, 32, 27, 0.16);
   --accent: #a64327;
-  --accent-hover: #81351f;
-  --accent-tint: #f4e6dd;
-  --on-accent: #fffaf3;
-  --positive: #2e6248;
-  --positive-tint: #e8f0e7;
-  --negative: #963d32;
-  --negative-tint: #f9e9e3;
-  --warning: #795923;
-  --warning-tint: #f5eedc;
+  --accent-hover: #89351d;
+  --accent-tint: #f8ebe4;
+  --accent-ring: rgba(166, 67, 39, 0.22);
+  --on-accent: #fffaf5;
+  --positive: #285f44;
+  --positive-tint: #eaf3ec;
+  --negative: #9a382d;
+  --negative-tint: #fbede9;
+  --warning: #805b1f;
+  --warning-tint: #f8f1df;
+  --shadow-xs: 0 1px 2px rgba(30, 26, 20, 0.04);
+  --shadow-sm:
+    0 1px 2px rgba(30, 26, 20, 0.04),
+    0 6px 20px -8px rgba(30, 26, 20, 0.07);
+  --shadow-md:
+    0 2px 6px rgba(30, 26, 20, 0.04),
+    0 14px 36px -14px rgba(30, 26, 20, 0.11);
+  --shadow-lg:
+    0 8px 24px rgba(30, 26, 20, 0.08),
+    0 24px 64px -16px rgba(30, 26, 20, 0.18);
   --font-body:
     -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC",
     "Microsoft YaHei", sans-serif;
@@ -29,19 +41,20 @@
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   --type-small: 0.8125rem;
   --type-body: 0.9375rem;
-  --type-heading: clamp(1.55rem, 3vw, 2rem);
+  --type-heading: clamp(1.5rem, 2.8vw, 1.95rem);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
-  --space-7: 3rem;
-  --radius-sm: 3px;
-  --radius: 7px;
-  --radius-lg: 12px;
-  --content-width: 1256px;
-  --gutter: clamp(18px, 4.8vw, 80px);
+  --space-7: 3.25rem;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --content-width: 1240px;
+  --gutter: clamp(18px, 4.5vw, 64px);
   --focus-ring: 2px solid var(--accent);
-  --motion: 160ms ease-out;
+  --motion: 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }

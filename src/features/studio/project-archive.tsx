@@ -99,15 +99,17 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
                   />
                   <span>{stageNames[project.stage]}</span>
                 </div>
-                <h3>{project.name}</h3>
-                <p>
-                  <time dateTime={project.updatedAt}>
-                    {date.format(new Date(project.updatedAt))}
-                  </time>
-                  <span>
-                    已确认 {project.approvedCount} / {project.outputCount} 张
-                  </span>
-                </p>
+                <div className={styles.projectBody}>
+                  <h3>{project.name}</h3>
+                  <p>
+                    <time dateTime={project.updatedAt}>
+                      {date.format(new Date(project.updatedAt))}
+                    </time>
+                    <span>
+                      已确认 {project.approvedCount} / {project.outputCount} 张
+                    </span>
+                  </p>
+                </div>
               </Link>
             </li>
           ))}
