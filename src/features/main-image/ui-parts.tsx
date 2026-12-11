@@ -164,9 +164,7 @@ export function ReviewReply({
     <Card className="review-reply">
       <div className="review-meta">
         <span>{comparison ? "复审意见" : "审核意见"}</span>
-        <span>
-          {review.skill.label} v{review.skill.version}
-        </span>
+        <span>{review.skill.label}</span>
       </div>
       <div className="review-heading">
         <span className="review-status" data-pass={passed}>

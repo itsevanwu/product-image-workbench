@@ -68,23 +68,16 @@ export function SourcePanel({
       >
         {sourceLabels[status]}
       </p>
-      {p.sourceReview && (
-        <div>
-          <p className={s.meta}>
-            {p.sourceReview.skill.label} · v{p.sourceReview.skill.version}
-          </p>
-          {p.sourceReview.findings.length > 0 && (
-            <ul className={s.findings}>
-              {p.sourceReview.findings.map((f) => (
-                <li key={`${f.location}-${f.reason}-${f.suggestion}`}>
-                  <strong>{f.location}</strong>
-                  <p>{f.reason}</p>
-                  <p>{f.suggestion}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      {p.sourceReview && p.sourceReview.findings.length > 0 && (
+        <ul className={s.findings}>
+          {p.sourceReview.findings.map((f) => (
+            <li key={`${f.location}-${f.reason}-${f.suggestion}`}>
+              <strong>{f.location}</strong>
+              <p>{f.reason}</p>
+              <p>{f.suggestion}</p>
+            </li>
+          ))}
+        </ul>
       )}
       {p.sourceError && (
         <p className={s.error} role="alert">
