@@ -36,9 +36,22 @@ export type ProductImageSkill = Pick<
   "id" | "label" | "description" | "size"
 >;
 
+export type ProductImageReview = {
+  verdict: "pass" | "reject" | "manual";
+  skill: Pick<SkillView, "id" | "label" | "version">;
+  findings: {
+    severity: "blocking" | "uncertain";
+    location: string;
+    evidence: string;
+    suggestion: string;
+  }[];
+};
+
 export type GenerationEvent =
   | { type: "start"; skills: ProductImageSkill[] }
   | { type: "result"; id: string; image: string }
   | { type: "error"; id: string; message: string }
+  | { type: "review"; id: string; review: ProductImageReview }
+  | { type: "review-error"; id: string; message: string }
   | { type: "heartbeat" }
   | { type: "done" };

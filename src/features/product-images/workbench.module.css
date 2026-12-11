@@ -113,6 +113,51 @@
   color: #9d2c25;
 }
 
+.reviewStatus,
+.review {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reviewHeading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.review strong {
+  color: var(--ink);
+}
+
+.review strong[data-verdict="pass"] {
+  color: #176244;
+}
+
+.review strong[data-verdict="reject"] {
+  color: #9d2c25;
+}
+
+.review strong[data-verdict="manual"] {
+  color: #805719;
+}
+
+.findings {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.findings li {
+  border-radius: 8px;
+  background: var(--canvas);
+  padding: 8px 10px;
+}
+
 @media (max-width: 680px) {
   .layout,
   .gallery {

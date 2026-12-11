@@ -245,7 +245,7 @@ export function SkillEditor() {
         <div className={styles.layout}>
           <aside className={styles.list} aria-label="Skill 列表">
             <section aria-labelledby="review-skills">
-              <h2 id="review-skills">主图审核</h2>
+              <h2 id="review-skills">审核与修复</h2>
               {data.skills.map(skillButton)}
             </section>
             <section aria-labelledby="generation-skills">

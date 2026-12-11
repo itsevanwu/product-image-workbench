@@ -4,6 +4,7 @@ import {
   mainImageRepairSkill,
   mainImageReviewSkill,
 } from "@/features/main-image/server/skill-definitions";
+import { productImageReviewSkill } from "@/features/product-images/server/skill-definitions";
 import {
   maxSkillMarkdownLength,
   type SkillDefinition,
@@ -11,9 +12,9 @@ import {
 } from "../contracts";
 import {
   readOptional,
+  SkillStoreError,
   serializeSkillWrite,
   skillRevision,
-  SkillStoreError,
   storageDirectory,
   writeSkillFile,
 } from "./storage";
@@ -21,6 +22,7 @@ import {
 const skillDefinitions: readonly SkillDefinition[] = [
   mainImageReviewSkill,
   mainImageRepairSkill,
+  productImageReviewSkill,
 ];
 const versionHeader = /^<!-- workbench-skill-version: (\d+) -->\r?\n\r?\n/;
 const legacySkill = z.object({

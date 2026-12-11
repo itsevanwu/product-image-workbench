@@ -5,11 +5,14 @@ import {
   errorResponse,
   getOpenAI,
   imageEditModel,
+  RequestError,
   readForm,
   readImage,
-  RequestError,
 } from "@/features/main-image/server/requests";
+import { getSkill } from "@/features/skills/server/store";
 import type { GenerationEvent } from "../contracts";
+import { finalReviewOperation, reviewProductImage } from "./review";
+import { productImageReviewSkill } from "./skill-definitions";
 import { imageSkillSummary, listGenerationSkills } from "./skills";
 
 const operation = "生成商品图";
@@ -46,9 +49,13 @@ export async function generateProductImages(request: Request) {
   }
 
   const openAI = getOpenAI(operation);
-  const image = await toFile(source.bytes, "source.webp", {
-    type: "image/webp",
-  });
+  const [image, reviewSkill] = await Promise.all([
+    toFile(source.bytes, "source.webp", { type: "image/webp" }),
+    getSkill(productImageReviewSkill).catch(async (error: unknown) => {
+      const response = errorResponse(error, finalReviewOperation);
+      return (await response.json()) as { error: string };
+    }),
+  ]);
   const stream = new TransformStream<Uint8Array>();
   const writer = stream.writable.getWriter();
   const disconnected = new AbortController();
@@ -72,7 +79,7 @@ export async function generateProductImages(request: Request) {
   async function generateEach() {
     for (const skill of tasks) {
       if (signal.aborted) return;
-      let event: GenerationEvent;
+      let candidate: { image: string; bytes: Buffer };
       try {
         const edited = await openAI.images.edit(
           {
@@ -96,21 +103,51 @@ export async function generateProductImages(request: Request) {
         if (format !== "webp" || `${width}x${height}` !== skill.size) {
           throw new RequestError(502, "返回的图片规格与 Skill 不符，请重试。");
         }
-        event = { type: "result", id: skill.id, image: data };
+        candidate = { image: data, bytes };
       } catch (error) {
         if (signal.aborted) return;
         const { error: message } = (await errorResponse(
           error,
           operation,
         ).json()) as { error: string };
-        event = { type: "error", id: skill.id, message };
+        await send({ type: "error", id: skill.id, message });
+        continue;
       }
-      await send(event);
+
+      await send({ type: "result", id: skill.id, image: candidate.image });
+      if (signal.aborted) return;
+      if ("error" in reviewSkill) {
+        await send({
+          type: "review-error",
+          id: skill.id,
+          message: reviewSkill.error,
+        });
+        continue;
+      }
+
+      let outcome: GenerationEvent;
+      try {
+        const review = await reviewProductImage({
+          openAI,
+          source: source.bytes,
+          candidate: candidate.bytes,
+          generation: skill,
+          skill: reviewSkill,
+          signal,
+        });
+        outcome = { type: "review", id: skill.id, review };
+      } catch (error) {
+        if (signal.aborted) return;
+        const response = errorResponse(error, finalReviewOperation);
+        const { error: message } = (await response.json()) as { error: string };
+        outcome = { type: "review-error", id: skill.id, message };
+      }
+      await send(outcome);
     }
   }
 
   async function run() {
-    // Keep the existing reverse proxy connection open while the image API renders.
+    // Keep the reverse proxy connection open during generation and review.
     const heartbeat = setInterval(() => {
       if (!signal.aborted && (writer.desiredSize ?? 0) > 0) {
         void send({ type: "heartbeat" }).catch(() => disconnected.abort());
