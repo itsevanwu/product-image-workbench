@@ -81,7 +81,7 @@ npm run dev
 | `OPENAI_IMAGE_MODEL`、`OPENAI_REVIEW_MODEL` | 账户需要覆盖内置模型名时设置。图像模型需支持编辑、所选尺寸和 WebP 输出，审核模型需支持图像输入与结构化输出。 |
 | `WORKBENCH_USER`、`WORKBENCH_PASSWORD` | 生产站点的 HTTP Basic 凭据，仅经 HTTPS 对外使用。本地开发可将两项留空。 |
 | `WORKBENCH_BASE_PATH` | 构建时设置。现有生产地址使用 `/workbench`，改前缀需要重新构建。 |
-| `WORKBENCH_SKILLS_DIR` | 保存制作规范和审核规则的覆盖文件。开发环境可在「制作指南」中编辑，生产页面只读。部署时把需要保留的规则放在跨版本目录。 |
+| `WORKBENCH_SKILLS_DIR` | 保存制作规范和审核规则的覆盖文件。可在「制作指南」中在线编辑并保存，部署时把需要保留的规则放在跨版本目录。 |
 
 完整示例见 [.env.example](.env.example)。真实数据库连接、模型密钥和入口密码均不应进入 Git 或发布包。
 
