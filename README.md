@@ -23,8 +23,6 @@
 
 ![同一只琥珀色香水瓶的四种构图，从左到右为白底商品主图、梳妆台场景图、左侧留白的横幅和竖版社媒广告图](doc/images/amber-four-uses.webp)
 
-*四种构图共用[工作室封面的香水瓶](public/studio/amber-study.webp)。这张 AI 配图专为 README 制作，展示各渠道的取景。[查看配图提示词](doc/images/amber-four-uses.prompt.txt)。*
-
 每个选中的用途生成一张。下面是工作室内置模板的默认画幅，点击名称可以看完整的制作要求。
 
 | 用途 | 默认尺寸 | 交付前看哪里 |
