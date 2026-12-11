@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
+const basePath = process.env.WORKBENCH_BASE_PATH;
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  ...(basePath ? { basePath, output: "standalone" } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

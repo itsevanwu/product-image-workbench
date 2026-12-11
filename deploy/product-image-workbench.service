@@ -1,0 +1,19 @@
+[Unit]
+Description=Product Image Workbench
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=workbench
+Group=workbench
+WorkingDirectory=/srv/product-image-workbench/current
+EnvironmentFile=/etc/product-image-workbench/.env.product
+ExecStart=/opt/product-image-workbench/node/bin/node server.js
+Restart=on-failure
+RestartSec=3s
+PrivateTmp=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

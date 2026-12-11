@@ -46,3 +46,6 @@ next-env.d.ts
 # generated Prisma client and local asset data
 /src/generated/prisma/
 /data/
+
+# GitHub Actions release archive
+/workbench-release.tar.gz
