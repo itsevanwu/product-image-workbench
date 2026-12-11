@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { CompareImages } from "./compare-images";
-import { useState } from "react";
 import type { ProjectOutput } from "../contracts";
 import s from "../project.module.css";
 import type { Act } from "./source-panel";
@@ -30,7 +29,6 @@ export function OutputCard({
   disabled: boolean;
   act: Act;
 }) {
-  const [note, setNote] = useState(o.note ?? "");
   const id = o.skill.id;
   const image = o.imageUrl;
   const canDecide =
@@ -38,7 +36,7 @@ export function OutputCard({
   const canRegenerate =
     o.status === "generation-error" ||
     o.decision === "rejected" ||
-    o.review?.verdict === "reject";
+    (o.decision === "pending" && o.review?.verdict === "reject");
   return (
     <article className={s.card} aria-label={o.skill.label}>
       {image && (
@@ -94,17 +92,8 @@ export function OutputCard({
           </p>
         </div>
       )}
-      {canDecide && o.review?.verdict !== "reject" && (
+      {canDecide && (
         <div className={s.section}>
-          <label htmlFor={`decision-${id}`}>人工核对记录（选填）</label>
-          <textarea
-            id={`decision-${id}`}
-            maxLength={500}
-            rows={2}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="例如：颜色与商标已与原图核对。"
-          />
           <div className={s.actions}>
             <button
               type="button"
@@ -115,11 +104,10 @@ export function OutputCard({
                   action: "approve",
                   skillId: id,
                   expectedVersion: o.version,
-                  note: note.trim(),
                 })
               }
             >
-              确认可交付
+              {o.review?.verdict === "reject" ? "仍然保留并交付" : "确认可交付"}
             </button>
             {o.decision !== "rejected" && (
               <button
@@ -131,7 +119,6 @@ export function OutputCard({
                     action: "reject",
                     skillId: id,
                     expectedVersion: o.version,
-                    note: note.trim(),
                   })
                 }
               >
@@ -181,7 +168,6 @@ export function OutputCard({
                 action: "reject",
                 skillId: id,
                 expectedVersion: o.version,
-                note: note.trim(),
               })
             }
           >

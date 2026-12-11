@@ -66,15 +66,12 @@ export async function applyAction(
             conflict("成片或审核决定已更新，请刷新并核对最新版本。");
           if (out.status !== "reviewed" || !out.review)
             conflict("请先完成该成片的终审。");
-          if (action.action === "approve" && out.review.verdict === "reject")
-            conflict("终审存在明确退回项，请重新生成。");
           await client.query(
-            `UPDATE workflow_output SET decision=$3,note=$4,decided_at=now() WHERE project_id=$1 AND skill_id=$2`,
+            `UPDATE workflow_output SET decision=$3,note=NULL,decided_at=now() WHERE project_id=$1 AND skill_id=$2`,
             [
               id,
               action.skillId,
               action.action === "approve" ? "approved" : "rejected",
-              action.note || null,
             ],
           );
         } else {
@@ -85,7 +82,8 @@ export async function applyAction(
                   out.status === "generation-error" ||
                   (out.status === "reviewed" &&
                     (out.decision === "rejected" ||
-                      out.review?.verdict === "reject"))
+                      (out.decision === "pending" &&
+                        out.review?.verdict === "reject")))
                 )
               : out.status !== "review-error"
           )

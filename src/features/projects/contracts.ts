@@ -63,5 +63,4 @@ export type ProjectAction =
       action: "approve" | "reject";
       skillId: string;
       expectedVersion: number;
-      note?: string;
     };

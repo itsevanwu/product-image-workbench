@@ -188,7 +188,6 @@ test("standalone production workflow with a local model and a separate PostgreSQ
       action: "approve",
       skillId: success.skill.id,
       expectedVersion: success.version,
-      note: "与原图一致",
     },
     200,
   );
@@ -202,18 +201,59 @@ test("standalone production workflow with a local model and a separate PostgreSQ
   );
   await scenario("product_image_final_review", ["error", "reject", "manual"]);
   await action({ action: "retry-generation", skillId: retry.skill.id }, 202);
-  await until((p) => p.outputs.some((o) => o.status === "review-error"));
-  await action({ action: "retry-review", skillId: retry.skill.id }, 202);
-  p = await until((p) => p.outputs.some((o) => o.review?.verdict === "reject"));
-  const rejected = p.outputs.find((o) => o.skill.id === retry.skill.id);
+  const interrupted = (
+    await until((p) => p.outputs.some((o) => o.status === "review-error"))
+  ).outputs.find((o) => o.skill.id === retry.skill.id);
   await action(
     {
       action: "approve",
       skillId: retry.skill.id,
-      expectedVersion: rejected.version,
+      expectedVersion: interrupted.version,
     },
     409,
   );
+  await action({ action: "retry-review", skillId: retry.skill.id }, 202);
+  p = await until((p) => p.outputs.some((o) => o.review?.verdict === "reject"));
+  const rejected = p.outputs.find((o) => o.skill.id === retry.skill.id);
+  assert.equal((await call(file(rejected))).status, 409);
+  const before = Buffer.from(
+    await (
+      await fetch(new URL(rejected.imageUrl, base), { headers })
+    ).arrayBuffer(),
+  );
+  const confirmed = (
+    await action(
+      {
+        action: "approve",
+        skillId: retry.skill.id,
+        expectedVersion: rejected.version,
+      },
+      200,
+    )
+  ).outputs.find((o) => o.skill.id === retry.skill.id);
+  assert.equal(confirmed.decision, "approved");
+  assert.deepEqual(confirmed.review, rejected.review);
+  assert.equal(confirmed.note, null);
+  const kept = await fetch(new URL(confirmed.downloadUrl, base), { headers });
+  assert.equal(kept.status, 200);
+  assert.deepEqual(Buffer.from(await kept.arrayBuffer()), before);
+  await action({ action: "retry-generation", skillId: retry.skill.id }, 409);
+  await stopServer();
+  await startServer();
+  const restored = (await get()).outputs.find(
+    (o) => o.skill.id === retry.skill.id,
+  );
+  assert.equal(restored.decision, "approved");
+  assert.deepEqual(restored.review, rejected.review);
+  await action(
+    {
+      action: "reject",
+      skillId: retry.skill.id,
+      expectedVersion: restored.version,
+    },
+    200,
+  );
+  assert.equal((await call(file(rejected))).status, 409);
   await action({ action: "retry-generation", skillId: retry.skill.id }, 202);
   p = await until((p) => p.outputs.some((o) => o.review?.verdict === "manual"));
   const manual = p.outputs.find((o) => o.skill.id === retry.skill.id);
@@ -222,7 +262,6 @@ test("standalone production workflow with a local model and a separate PostgreSQ
       action: "approve",
       skillId: retry.skill.id,
       expectedVersion: manual.version,
-      note: "实物复核通过",
     },
     200,
   );
@@ -253,7 +292,6 @@ test("standalone production workflow with a local model and a separate PostgreSQ
       action: "reject",
       skillId: success.skill.id,
       expectedVersion: latest.version,
-      note: "撤回",
     },
     200,
   );

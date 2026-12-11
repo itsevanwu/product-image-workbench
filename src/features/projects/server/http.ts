@@ -88,13 +88,11 @@ const actions = z.discriminatedUnion("action", [
     action: z.literal("approve"),
     skillId,
     expectedVersion: z.number().int().positive(),
-    note,
   }),
   z.object({
     action: z.literal("reject"),
     skillId,
     expectedVersion: z.number().int().positive(),
-    note,
   }),
 ]);
 export async function readAction(request: Request) {
