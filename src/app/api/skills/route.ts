@@ -40,7 +40,7 @@ export async function GET() {
       {
         skills,
         generationSkills,
-        editable: process.env.NODE_ENV === "development",
+        editable: true,
       },
       { headers: { "cache-control": "no-store" } },
     );
@@ -51,13 +51,12 @@ export async function GET() {
 
 function skillWriteError(request: Request) {
   if (
-    process.env.NODE_ENV !== "development" ||
     ["cross-site", "same-site"].includes(
       request.headers.get("sec-fetch-site") ?? "",
     )
   ) {
     return Response.json(
-      { error: "请在本地 dev 工作台编辑 Skill。" },
+      { error: "当前请求来源不允许编辑 Skill。" },
       { status: 403 },
     );
   }
