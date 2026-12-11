@@ -8,6 +8,8 @@ Type=simple
 User=workbench
 Group=workbench
 WorkingDirectory=/srv/product-image-workbench/current
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3100
 EnvironmentFile=/etc/product-image-workbench/.env.product
 ExecStart=/opt/product-image-workbench/node/bin/node server.js
 Restart=on-failure

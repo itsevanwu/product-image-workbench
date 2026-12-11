@@ -6,3 +6,63 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model WorkflowProject {
+  id             String           @id @db.Uuid
+  ownerHash      String           @map("owner_hash") @db.Char(64)
+  name           String           @db.VarChar(100)
+  sourceRevision Int              @default(1) @map("source_revision")
+  sourceImage    Bytes            @map("source_image")
+  baseImage      Bytes?           @map("base_image")
+  sourceStatus   String           @default("uploaded") @map("source_status")
+  sourceReview   Json?            @map("source_review")
+  repairNote     String?          @map("repair_note")
+  sourceError    String?          @map("source_error")
+  previousStatus String?          @map("previous_status")
+  requestedNote  String?          @map("requested_note")
+  workerToken    String?          @map("worker_token") @db.Uuid
+  leaseUntil     DateTime?        @map("lease_until") @db.Timestamptz(3)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @default(now()) @map("updated_at") @db.Timestamptz(3)
+  outputs        WorkflowOutput[]
+
+  @@index([ownerHash, updatedAt(sort: Desc), id], map: "workflow_project_owner_recent")
+  @@map("workflow_project")
+}
+
+model WorkflowOutput {
+  projectId   String             @map("project_id") @db.Uuid
+  skillId     String             @map("skill_id")
+  skill       Json
+  version     Int                @default(1)
+  decisions   WorkflowDecision[]
+  status      String             @default("queued")
+  image       Bytes?
+  review      Json?
+  error       String?
+  decision    String             @default("pending")
+  note        String?
+  decidedAt   DateTime?          @map("decided_at") @db.Timestamptz(3)
+  workerToken String?            @map("worker_token") @db.Uuid
+  leaseUntil  DateTime?          @map("lease_until") @db.Timestamptz(3)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  project     WorkflowProject    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+  @@map("workflow_output")
+}
+
+model WorkflowDecision {
+  id            BigInt         @id @default(autoincrement())
+  projectId     String         @map("project_id") @db.Uuid
+  skillId       String         @map("skill_id")
+  outputVersion Int            @map("output_version")
+  decision      String
+  note          String?
+  review        Json
+  decidedAt     DateTime       @map("decided_at") @db.Timestamptz(3)
+  output        WorkflowOutput @relation(fields: [projectId, skillId], references: [projectId, skillId], onDelete: Cascade)
+
+  @@index([projectId, skillId, id], map: "workflow_decision_output")
+  @@map("workflow_decision")
+}

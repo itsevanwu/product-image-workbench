@@ -10,7 +10,7 @@ fi
 revision=${BASH_REMATCH[1]}
 root=/srv/product-image-workbench
 service=product-image-workbench.service
-health=http://127.0.0.1:3100/workbench
+health=http://127.0.0.1:3100/workbench/api/health
 
 exec 9>"$root/.deploy.lock"
 flock -w 90 9
