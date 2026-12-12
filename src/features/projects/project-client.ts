@@ -13,7 +13,9 @@ export async function readJson<T>(response: Response): Promise<T> {
 }
 
 function message(error: unknown) {
-  return error instanceof Error ? error.message : "连接中断，请重试。";
+  return error instanceof Error && !(error instanceof TypeError)
+    ? error.message
+    : "连接中断，请重试。";
 }
 
 function isProcessing(project?: ProjectDetail) {

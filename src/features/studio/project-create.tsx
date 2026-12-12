@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeMessage } from "@/i18n/messages";
+import { useStudio } from "@/i18n/provider";
 import { useRouter } from "next/navigation";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { StudioIcon } from "@/components/studio/icon";
@@ -13,6 +15,7 @@ export function ProjectCreate({
 }: {
   dialog: RefObject<HTMLDialogElement | null>;
 }) {
+  const { t, locale } = useStudio();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null);
@@ -102,24 +105,24 @@ export function ProjectCreate({
       >
         <div className={styles.dialogHead}>
           <div>
-            <h2 id="new-project-title">新建项目</h2>
+            <h2 id="new-project-title">{t.shared.newProject}</h2>
           </div>
           <button
             type="button"
             className={styles.iconButton}
-            aria-label="关闭新建项目"
+            aria-label={t.create.close}
             disabled={busy}
             onClick={() => dialog.current?.close()}
           >
             <StudioIcon name="close" />
           </button>
         </div>
-        <p>上传一张有使用权的商品原图，作为这组素材的核对依据。</p>
+        <p>{t.create.description}</p>
         <input
           ref={input}
           className="hidden"
           type="file"
-          aria-label="选择商品原图"
+          aria-label={t.shared.choose}
           accept={imageAccept}
           disabled={busy}
           onChange={(e) => {
@@ -154,10 +157,10 @@ export function ProjectCreate({
           ) : (
             <StudioIcon name="upload" width="26" height="26" />
           )}
-          <strong>{file ? file.name : "选择或拖入商品原图"}</strong>
-          <small>{file ? "点击更换图片" : "JPG、PNG、WebP · 最大 8 MB"}</small>
+          <strong>{file ? file.name : t.create.drop}</strong>
+          <small>{file ? t.create.change : t.create.formats}</small>
         </button>
-        <label htmlFor="project-name">项目名称</label>
+        <label htmlFor="project-name">{t.create.name}</label>
         <input
           id="project-name"
           type="text"
@@ -166,22 +169,22 @@ export function ProjectCreate({
           value={name}
           onChange={(e) => setName(e.currentTarget.value)}
           disabled={busy}
-          placeholder="例如，琥珀香氛秋季上新"
+          placeholder={t.create.example}
           autoComplete="off"
         />
         {error && (
           <p className="workbench-error" role="alert">
-            {error}
+            {localizeMessage(error, locale)}
           </p>
         )}
         <div className={styles.formFoot}>
-          <span>当前浏览器可继续此项目</span>
+          <span>{t.create.hint}</span>
           <button
             type="submit"
             className="studio-button"
             disabled={busy || !file || !name.trim()}
           >
-            {busy ? "正在创建…" : "创建项目"}
+            {busy ? t.create.busy : t.create.submit}
             <StudioIcon name="arrow" width="16" />
           </button>
         </div>

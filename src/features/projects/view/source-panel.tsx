@@ -1,18 +1,10 @@
+import { localizeMessage } from "@/i18n/messages";
+import { useStudio } from "@/i18n/provider";
 import Image from "next/image";
 import { imageAccept } from "@/features/main-image/contracts";
 import { useState } from "react";
-import type { ProjectAction, ProjectDetail, SourceStatus } from "../contracts";
+import type { ProjectAction, ProjectDetail } from "../contracts";
 import s from "../project.module.css";
-
-const sourceLabels: Record<SourceStatus, string> = {
-  uploaded: "待审核",
-  reviewing: "正在审核",
-  repairable: "可以修复",
-  retake: "需要补拍",
-  repairing: "正在修复",
-  repaired: "待对照复审",
-  ready: "基准图已就绪",
-};
 
 export type Act = (value: ProjectAction) => Promise<void>;
 
@@ -27,15 +19,16 @@ export function SourcePanel({
   act: Act;
   replaceSource: (file: File) => Promise<void>;
 }) {
+  const { t, locale } = useStudio();
   const [note, setNote] = useState<string | null>(null);
   const [replacement, setReplacement] = useState<File>();
   const status = p.sourceStatus;
   const busy = ["repairing", "reviewing"].includes(status);
   return (
     <section className={s.panel} aria-labelledby="source-heading">
-      <span className={s.eyebrow}>01 · 基准图</span>
+      <span className={s.eyebrow}>{t.source.reference}</span>
       <h2 id="source-heading" className={s.panelTitle}>
-        核对商品基准图
+        {t.source.title}
       </h2>
       <div className={s.gallery}>
         <figure className={s.source}>
@@ -44,9 +37,9 @@ export function SourcePanel({
             width={640}
             height={640}
             src={p.sourceUrl}
-            alt={`${p.name}的商品原图`}
+            alt={t.sourceAlt(p.name)}
           />
-          <figcaption>商品原图</figcaption>
+          <figcaption>{t.shared.original}</figcaption>
         </figure>
         {p.baseUrl && p.baseUrl !== p.sourceUrl && (
           <figure className={s.source}>
@@ -55,9 +48,9 @@ export function SourcePanel({
               width={640}
               height={640}
               src={p.baseUrl}
-              alt="修复后供对照审核的商品基准图"
+              alt={t.source.alt}
             />
-            <figcaption>修复版本</figcaption>
+            <figcaption>{t.shared.repaired}</figcaption>
           </figure>
         )}
       </div>
@@ -66,7 +59,7 @@ export function SourcePanel({
         data-tone={status === "ready" ? "positive" : "warning"}
         role="status"
       >
-        {sourceLabels[status]}
+        {t.sourceStatus[status]}
       </p>
       {p.sourceReview && p.sourceReview.findings.length > 0 && (
         <ul className={s.findings}>
@@ -81,17 +74,11 @@ export function SourcePanel({
       )}
       {p.sourceError && (
         <p className={s.error} role="alert">
-          {p.sourceError}
+          {localizeMessage(p.sourceError, locale)}
         </p>
       )}
-      {busy && (
-        <p className={s.note}>处理进度会保存在项目中，可以离开后回来查看。</p>
-      )}
-      {status === "ready" && (
-        <p className={s.note}>
-          后续成片会用这件商品作对照。请继续选择要制作的用途。
-        </p>
-      )}
+      {busy && <p className={s.note}>{t.source.busy}</p>}
+      {status === "ready" && <p className={s.note}>{t.source.next}</p>}
       {["uploaded", "repaired"].includes(status) && (
         <button
           type="button"
@@ -99,12 +86,12 @@ export function SourcePanel({
           className={s.primary}
           onClick={() => void act({ action: "review-source" })}
         >
-          {status === "repaired" ? "对照原图复审" : "开始原图审核"}
+          {status === "repaired" ? t.source.compare : t.source.start}
         </button>
       )}
       {status === "repairable" && (
         <div className={s.section}>
-          <label htmlFor="repair-note">确认修复范围</label>
+          <label htmlFor="repair-note">{t.source.scope}</label>
           <textarea
             id="repair-note"
             rows={3}
@@ -123,15 +110,13 @@ export function SourcePanel({
               })
             }
           >
-            按说明修复
+            {t.source.repair}
           </button>
         </div>
       )}
       {status === "retake" && (
         <div className={s.section}>
-          <label htmlFor="reshoot">
-            按审核意见补拍并替换原图，项目名称会保留。
-          </label>
+          <label htmlFor="reshoot">{t.source.reshoot}</label>
           <input
             type="file"
             id="reshoot"
@@ -144,7 +129,7 @@ export function SourcePanel({
             className={s.secondary}
             onClick={() => replacement && void replaceSource(replacement)}
           >
-            换用补拍照片
+            {t.source.replace}
           </button>
         </div>
       )}

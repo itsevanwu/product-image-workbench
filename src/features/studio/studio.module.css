@@ -46,7 +46,7 @@
   color: var(--accent);
 }
 .intro p {
-  max-width: 34ch;
+  max-width: 42ch;
   color: var(--muted);
   font: 400 var(--type-body) / 1.85 var(--font-body);
 }
@@ -91,7 +91,7 @@
 }
 .cover figcaption {
   position: absolute;
-  inset: auto 18px 18px;
+  inset: auto auto 18px 18px;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -530,6 +530,11 @@
   }
   .wideOnly {
     display: none;
+  }
+}
+@media (max-width: 800px) {
+  .archive {
+    scroll-margin-top: 116px;
   }
 }
 @media (max-width: 720px) {

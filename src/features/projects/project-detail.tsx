@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeMessage } from "@/i18n/messages";
+import { useStudio } from "@/i18n/provider";
 import Link from "next/link";
 import type { ProjectStage } from "./contracts";
 import { useProject } from "./project-client";
@@ -8,14 +10,19 @@ import { OutputCard } from "./view/output-card";
 import { PurposePicker } from "./view/purpose-picker";
 import { SourcePanel } from "./view/source-panel";
 
-const steps: [ProjectStage, string][] = [
-  ["source", "原图审核"],
-  ["production", "按用途制作"],
-  ["review", "成片确认"],
-  ["delivered", "交付"],
-];
+const steps: ProjectStage[] = ["source", "production", "review", "delivered"];
+
+export function ProjectLoading() {
+  const { t } = useStudio();
+  return (
+    <main className="workbench-width" aria-busy="true">
+      {t.shared.open}
+    </main>
+  );
+}
 
 export function ProjectDetailView({ id }: { id: string }) {
+  const { t, locale } = useStudio();
   const {
     project,
     error,
@@ -28,42 +35,38 @@ export function ProjectDetailView({ id }: { id: string }) {
   return (
     <main className={s.page}>
       <Link href="/#projects" className={s.back}>
-        ← 返回项目档案
+        {t.project.back}
       </Link>
       {connectionError && (
         <p className={s.error} role="alert">
-          {connectionError}{" "}
+          {localizeMessage(connectionError, locale)}{" "}
           <button
             type="button"
             className={s.secondary}
             onClick={() => void refresh()}
           >
-            重新载入
+            {t.shared.reload}
           </button>
         </p>
       )}
       {!project ? (
-        <p role="status">
-          {connectionError
-            ? "请检查连接，并确认使用创建该项目的浏览器。"
-            : "正在打开项目…"}
-        </p>
+        <p role="status">{connectionError ? t.project.hint : t.shared.open}</p>
       ) : (
         <>
           <header className={s.header}>
-            <span className={s.eyebrow}>商品摄影项目</span>
+            <span className={s.eyebrow}>{t.project.title}</span>
             <h1 className={s.title}>{project.name}</h1>
             <p className={s.meta}>
-              建于 {new Date(project.createdAt).toLocaleDateString("zh-CN")}
-              　·　{project.outputCount} 张成片任务　·　{project.approvedCount}{" "}
-              张已确认
+              {t.summary(
+                new Date(project.createdAt).toLocaleDateString(locale),
+                project.outputCount,
+                project.approvedCount,
+              )}
             </p>
           </header>
-          <ol className={s.steps} aria-label="项目进度">
-            {steps.map(([stage, label], i) => {
-              const currentIndex = steps.findIndex(
-                ([stageKey]) => stageKey === project.stage,
-              );
+          <ol className={s.steps} aria-label={t.project.progress}>
+            {steps.map((stage, i) => {
+              const currentIndex = steps.indexOf(project.stage);
               const isCompleted = i < currentIndex;
               return (
                 <li
@@ -73,14 +76,14 @@ export function ProjectDetailView({ id }: { id: string }) {
                   data-completed={isCompleted || undefined}
                 >
                   <span className={s.stepIndex}>0{i + 1}</span>
-                  <span>{label}</span>
+                  <span>{t.steps[stage]}</span>
                 </li>
               );
             })}
           </ol>
           {error && (
             <p role="alert" className={s.error}>
-              {error}
+              {localizeMessage(error, locale)}
             </p>
           )}
           <div className={s.layout}>
@@ -99,23 +102,19 @@ export function ProjectDetailView({ id }: { id: string }) {
               />
             ) : (
               <section className={s.panel}>
-                <span className={s.eyebrow}>02 · 按用途制作</span>
-                <h2 className={s.panelTitle}>准备制作</h2>
-                <p className={s.note}>
-                  基准图通过审核后，即可选择主图、场景图、横幅等用途。每张成片都可以单独审核和交付。
-                </p>
+                <span className={s.eyebrow}>{t.shared.production}</span>
+                <h2 className={s.panelTitle}>{t.project.ready}</h2>
+                <p className={s.note}>{t.project.next}</p>
               </section>
             )}
           </div>
           {project.outputs.length > 0 && (
             <section className={s.section} aria-labelledby="outputs-heading">
-              <span className={s.eyebrow}>03—04 · 成片与交付</span>
+              <span className={s.eyebrow}>{t.project.outputs}</span>
               <h2 id="outputs-heading" className={s.panelTitle}>
-                核对成片与交付
+                {t.project.review}
               </h2>
-              <p className={s.subtitle}>
-                对照商品原图核对外观、文字和用途，逐张确认后即可下载。
-              </p>
+              <p className={s.subtitle}>{t.project.compare}</p>
               <div className={s.gallery}>
                 {project.outputs.map((o) => (
                   <OutputCard

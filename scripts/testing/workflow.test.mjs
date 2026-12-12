@@ -81,7 +81,20 @@ test("standalone production workflow with a local model and a separate PostgreSQ
   const call = (suffix, init = {}) =>
     fetch(url(suffix), { ...init, headers: { ...headers, ...init.headers } });
   assert.equal((await fetch(url("/api/projects"))).status, 401);
-  assert.equal((await call("/")).status, 200);
+  const home = await call("/");
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /物影工作室/);
+  const english = await call("/review", {
+    headers: { "accept-language": "zh-CN;q=0.5, en-US;q=0.9" },
+  });
+  assert.match(
+    await english.text(),
+    /<title>Quick review · Stillroom Studio<\/title>/,
+  );
+  const preferred = await call("/skills", {
+    headers: { "accept-language": "en", cookie: "workbench_locale=zh-CN" },
+  });
+  assert.match(await preferred.text(), /<title>制作指南 · 物影工作室<\/title>/);
   const source = await sharp({
     create: { width: 80, height: 60, channels: 3, background: "#b69a6c" },
   })
@@ -160,7 +173,10 @@ test("standalone production workflow with a local model and a separate PostgreSQ
   assert.equal(saved.status, 201);
   const { skill } = await saved.json();
   const { skills } = await (await call("/api/product-images")).json();
-  assert.equal(skills.find((item) => item.id === skill.id)?.label, custom.label);
+  assert.equal(
+    skills.find((item) => item.id === skill.id)?.label,
+    custom.label,
+  );
   const [first, second] = skills;
   assert.ok(second);
   await action({ action: "generate", skillIds: [first.id] }, 409);

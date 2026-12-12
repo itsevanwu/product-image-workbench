@@ -1,22 +1,11 @@
+import { skillText } from "@/i18n/skills";
+import { localizeMessage } from "@/i18n/messages";
+import { useStudio } from "@/i18n/provider";
 import Image from "next/image";
 import { CompareImages } from "./compare-images";
 import type { ProjectOutput } from "../contracts";
 import s from "../project.module.css";
 import type { Act } from "./source-panel";
-
-const statuses = {
-  queued: "等待制作",
-  generating: "正在生成",
-  reviewing: "正在终审",
-  reviewed: "终审完成",
-  "generation-error": "生成中断",
-  "review-error": "终审中断",
-} as const;
-const verdicts = {
-  pass: "模型审核通过",
-  manual: "模型提示人工核对",
-  reject: "模型建议退回",
-} as const;
 
 export function OutputCard({
   output: o,
@@ -29,7 +18,8 @@ export function OutputCard({
   disabled: boolean;
   act: Act;
 }) {
-  const id = o.skill.id;
+  const { t, locale } = useStudio();
+  const { id, label } = skillText(o.skill, locale);
   const image = o.imageUrl;
   const canDecide =
     o.status === "reviewed" && o.review && o.decision !== "approved";
@@ -38,7 +28,7 @@ export function OutputCard({
     o.decision === "rejected" ||
     (o.decision === "pending" && o.review?.verdict === "reject");
   return (
-    <article className={s.card} aria-label={o.skill.label}>
+    <article className={s.card} aria-label={label}>
       {image && (
         <Image
           unoptimized
@@ -46,20 +36,20 @@ export function OutputCard({
           height={900}
           className={s.preview}
           src={image}
-          alt={`${o.skill.label}预览`}
+          alt={t.preview(label)}
           loading="lazy"
         />
       )}
-      <h3>{o.skill.label}</h3>
+      <h3>{label}</h3>
       <p className={s.meta}>
-        {o.skill.size.replace("x", " × ")} · {statuses[o.status]}
+        {o.skill.size.replace("x", " × ")} · {t.outputStatus[o.status]}
       </p>
       {image && (
-        <CompareImages source={source} candidate={image} name={o.skill.label} />
+        <CompareImages source={source} candidate={image} name={label} />
       )}
       {o.error && (
         <p className={s.error} role="alert">
-          {o.error}
+          {localizeMessage(o.error, locale)}
         </p>
       )}
       {o.review && (
@@ -74,7 +64,7 @@ export function OutputCard({
                   : "warning"
             }
           >
-            {verdicts[o.review.verdict]}
+            {t.verdicts[o.review.verdict]}
           </strong>
           {o.review.findings.length > 0 && (
             <ul className={s.findings}>
@@ -104,7 +94,9 @@ export function OutputCard({
                 })
               }
             >
-              {o.review?.verdict === "reject" ? "仍然保留并交付" : "确认可交付"}
+              {o.review?.verdict === "reject"
+                ? t.output.override
+                : t.output.approve}
             </button>
             {o.decision !== "rejected" && (
               <button
@@ -119,7 +111,7 @@ export function OutputCard({
                   })
                 }
               >
-                退回此图
+                {t.output.reject}
               </button>
             )}
           </div>
@@ -127,8 +119,8 @@ export function OutputCard({
       )}
       {o.decision !== "pending" && (
         <p className={s.note}>
-          {o.decision === "approved" ? "人工已确认交付" : "人工已退回"}
-          {o.decidedAt && ` · ${new Date(o.decidedAt).toLocaleString("zh-CN")}`}
+          {o.decision === "approved" ? t.output.approved : t.output.rejected}
+          {o.decidedAt && ` · ${new Date(o.decidedAt).toLocaleString(locale)}`}
           {o.note && ` · ${o.note}`}
         </p>
       )}
@@ -142,7 +134,7 @@ export function OutputCard({
               void act({ action: "retry-generation", skillId: id })
             }
           >
-            重新生成此图
+            {t.output.regenerate}
           </button>
         )}
         {o.status === "review-error" && (
@@ -152,7 +144,7 @@ export function OutputCard({
             disabled={disabled}
             onClick={() => void act({ action: "retry-review", skillId: id })}
           >
-            仅重试终审
+            {t.output.retry}
           </button>
         )}
         {o.decision === "approved" && (
@@ -168,12 +160,12 @@ export function OutputCard({
               })
             }
           >
-            撤回交付
+            {t.output.revoke}
           </button>
         )}
         {o.decision === "approved" && o.downloadUrl && (
           <a className={s.download} href={o.downloadUrl} download>
-            下载交付图
+            {t.output.download}
           </a>
         )}
       </div>

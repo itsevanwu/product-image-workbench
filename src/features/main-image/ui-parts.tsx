@@ -1,15 +1,11 @@
 "use client";
 
+import { skillText } from "@/i18n/skills";
+import { useStudio } from "@/i18n/provider";
 import { Button, Card } from "@heroui/react";
 import Image from "next/image";
 import { type ReactNode, useState } from "react";
 import type { Finding, ReviewResult } from "./contracts";
-
-const checks = [
-  ["主体完整", "检查裁切、遮挡和缺失部位。"],
-  ["商品细节可辨认", "检查颜色、标识和关键包装文字。"],
-  ["画面可复用", "检查背景、曝光和留白是否影响后续出图。"],
-];
 
 export function ImageUpload({
   onChoose,
@@ -18,11 +14,12 @@ export function ImageUpload({
   onChoose: () => void;
   onDropFile: (file: File) => void;
 }) {
+  const { t } = useStudio();
   const [dragging, setDragging] = useState(false);
 
   return (
     <section
-      aria-label="上传区域"
+      aria-label={t.quick.area}
       className="main-image-upload"
       data-dragging={dragging}
       onDragOver={(event) => {
@@ -47,24 +44,25 @@ export function ImageUpload({
       <span className="upload-symbol" aria-hidden="true">
         ↑
       </span>
-      <h2>上传商品原图</h2>
-      <p>拖放一张图片，或从设备选择。</p>
+      <h2>{t.quick.upload}</h2>
+      <p>{t.quick.drop}</p>
       <Button className="workbench-primary" onPress={onChoose}>
-        选择图片
+        {t.quick.choose}
       </Button>
-      <span className="upload-formats">JPEG、PNG、WebP · 单张不超过 8 MB</span>
+      <span className="upload-formats">{t.quick.formats}</span>
     </section>
   );
 }
 
 export function UploadPanel(props: Parameters<typeof ImageUpload>[0]) {
+  const { t } = useStudio();
   return (
     <div className="main-image-start">
       <ImageUpload {...props} />
       <aside className="main-image-checks">
-        <h2>审核标准</h2>
+        <h2>{t.quick.criteria}</h2>
         <ul>
-          {checks.map(([title, description]) => (
+          {t.quick.checks.map(([title, description]) => (
             <li key={title}>
               <span aria-hidden="true">✓</span>
               <div>
@@ -88,6 +86,7 @@ export function ImagePreview({
   url?: string;
   description?: string;
 }) {
+  const { t } = useStudio();
   return (
     <figure className="image-preview">
       {url && (
@@ -95,7 +94,7 @@ export function ImagePreview({
           href={url}
           target="_blank"
           rel="noreferrer"
-          aria-label={`查看${label}大图`}
+          aria-label={t.openImage(label)}
         >
           <Image src={url} alt={label} fill unoptimized />
         </a>
@@ -150,34 +149,39 @@ export function ReviewReply({
   comparison?: boolean;
   children?: ReactNode;
 }) {
+  const { t, locale } = useStudio();
   const passed = review.verdict === "pass";
   const needsRetake = review.findings.some(({ action }) => action === "retake");
   const title = passed
-    ? "可作为商品基准图"
+    ? t.quick.passTitle
     : comparison
-      ? "请换图再审"
+      ? t.quick.replace
       : needsRetake
-        ? "需要补拍后再审"
-        : "可修复后再审";
+        ? t.quick.retakeTitle
+        : t.quick.repairTitle;
 
   return (
     <Card className="review-reply">
       <div className="review-meta">
-        <span>{comparison ? "复审意见" : "审核意见"}</span>
-        <span>{review.skill.label}</span>
+        <span>{comparison ? t.quick.comparison : t.quick.review}</span>
+        <span>{skillText(review.skill, locale).label}</span>
       </div>
       <div className="review-heading">
         <span className="review-status" data-pass={passed}>
-          {passed ? "通过" : "未通过"}
+          {passed ? t.quick.pass : t.quick.fail}
         </span>
         <h2>{title}</h2>
       </div>
       <Findings
         action="retake"
         findings={review.findings}
-        title={comparison ? "复审发现的问题" : "需要补拍"}
+        title={comparison ? t.quick.issues : t.quick.retake}
       />
-      <Findings action="repair" findings={review.findings} title="可修复问题" />
+      <Findings
+        action="repair"
+        findings={review.findings}
+        title={t.quick.repair}
+      />
       {children}
     </Card>
   );
