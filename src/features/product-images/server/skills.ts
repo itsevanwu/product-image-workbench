@@ -109,8 +109,7 @@ function view(skill: StoredSkill): GenerationSkill {
 }
 
 export async function listGenerationSkills() {
-  const saved =
-    process.env.NODE_ENV === "development" ? await readSavedSkills() : [];
+  const saved = await readSavedSkills();
   return Array.from(mergeSkills(saved).values(), view);
 }
 

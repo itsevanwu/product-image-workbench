@@ -47,6 +47,7 @@ test("standalone production workflow with a local model and a separate PostgreSQ
         HOSTNAME: "127.0.0.1",
         NODE_ENV: "production",
         DATABASE_URL: database,
+        WORKBENCH_SKILLS_DIR: join(release, "test-skills"),
         WORKBENCH_USER: "tester",
         WORKBENCH_PASSWORD: "local-fixture",
         OPENAI_API_KEY: "fixture-only",
@@ -143,7 +144,23 @@ test("standalone production workflow with a local model and a separate PostgreSQ
       method: "POST",
       body: JSON.stringify({ stage, values }),
     });
+  // A shared guide created in the editor must also appear in the production picker.
+  const custom = {
+    label: "Detail crop",
+    description: "Show the stitching.",
+    size: "1024x1024",
+    enabled: true,
+    markdown: "# Detail crop",
+  };
+  const saved = await call("/api/skills", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(custom),
+  });
+  assert.equal(saved.status, 201);
+  const { skill } = await saved.json();
   const { skills } = await (await call("/api/product-images")).json();
+  assert.equal(skills.find((item) => item.id === skill.id)?.label, custom.label);
   const [first, second] = skills;
   assert.ok(second);
   await action({ action: "generate", skillIds: [first.id] }, 409);
