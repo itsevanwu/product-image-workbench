@@ -15,6 +15,7 @@ model WorkflowProject {
   sourceImage    Bytes            @map("source_image")
   baseImage      Bytes?           @map("base_image")
   sourceStatus   String           @default("uploaded") @map("source_status")
+  reviewLocale   String           @default("zh-CN") @map("review_locale")
   sourceReview   Json?            @map("source_review")
   repairNote     String?          @map("repair_note")
   sourceError    String?          @map("source_error")
@@ -38,6 +39,7 @@ model WorkflowOutput {
   decisions   WorkflowDecision[]
   status      String             @default("queued")
   image       Bytes?
+  reviewLocale String             @default("zh-CN") @map("review_locale")
   review      Json?
   error       String?
   decision    String             @default("pending")

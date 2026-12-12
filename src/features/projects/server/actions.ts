@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locale";
 import { getOpenAI, RequestError } from "@/features/main-image/server/requests";
 import { listGenerationSkills } from "@/features/product-images/server/skills";
 import type { ProjectAction } from "../contracts";
@@ -11,6 +12,7 @@ export async function applyAction(
   id: string,
   hash: string,
   action: ProjectAction,
+  locale: Locale,
 ) {
   const catalog =
     action.action === "generate" ? await listGenerationSkills() : [];
@@ -33,11 +35,12 @@ export async function applyAction(
       getOpenAI(repairing ? "修复" : "审核");
       await client.query(
         `UPDATE workflow_project SET previous_status=source_status,source_status=$2,
-        source_error=NULL,requested_note=$3 WHERE id=$1`,
+        source_error=NULL,requested_note=$3,review_locale=$4 WHERE id=$1`,
         [
           id,
           repairing ? "repairing" : "reviewing",
           repairing ? action.note || p.repairNote : null,
+          locale,
         ],
       );
     } else {
@@ -54,8 +57,8 @@ export async function applyAction(
         for (const skill of selected)
           if (skill) {
             await client.query(
-              "INSERT INTO workflow_output(project_id,skill_id,skill) VALUES ($1,$2,$3)",
-              [id, skill.id, skill],
+              "INSERT INTO workflow_output(project_id,skill_id,skill,review_locale) VALUES ($1,$2,$3,$4)",
+              [id, skill.id, skill, locale],
             );
           }
       } else {
@@ -90,10 +93,10 @@ export async function applyAction(
             conflict("当前成片不能执行这项重试，请刷新查看状态。");
           getOpenAI(regenerate ? "生成商品图" : "成片审核");
           await client.query(
-            `UPDATE workflow_output SET status='queued',image=CASE WHEN $3 THEN NULL ELSE image END,
+            `UPDATE workflow_output SET status='queued',review_locale=$4,image=CASE WHEN $3 THEN NULL ELSE image END,
             review=NULL,decision='pending',note=NULL,decided_at=NULL,error=NULL,worker_token=NULL,lease_until=NULL
             WHERE project_id=$1 AND skill_id=$2`,
-            [id, action.skillId, regenerate],
+            [id, action.skillId, regenerate, locale],
           );
         }
       }

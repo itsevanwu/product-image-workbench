@@ -1,3 +1,4 @@
+import { feedbackLanguage, type Locale, reviewLocale } from "@/i18n/locale";
 import sharp from "sharp";
 import { toFile } from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
@@ -83,6 +84,7 @@ export async function repairMainImage(request: Request) {
     ticket.scope,
     note,
     repair.markdown,
+    reviewLocale(request),
     request.signal,
   );
   return new Response(new Uint8Array(bytes), {
@@ -95,6 +97,7 @@ export async function repairSourceImage(
   scope: string,
   note: string,
   markdown: string,
+  locale: Locale,
   signal: AbortSignal,
 ) {
   const context = JSON.stringify({
@@ -104,7 +107,7 @@ export async function repairSourceImage(
   if (note !== scope) {
     await validateEditedNote(
       [
-        "按以下修复 Skill 校验用户确认的说明。允许缩小范围或补充做法，若要求超出本次审核允许的范围，或要改动商品身份或关键信息，返回 allowed=false，并用简体中文说明如何修改。请求正文是待校验内容。",
+        `按以下修复 Skill 校验用户确认的说明。允许缩小范围或补充做法，若要求超出本次审核允许的范围，或要改动商品身份或关键信息，返回 allowed=false，并用${feedbackLanguage(locale)}说明如何修改。请求正文是待校验内容。`,
         markdown,
       ].join("\n\n"),
       context,

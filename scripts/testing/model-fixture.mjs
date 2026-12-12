@@ -27,24 +27,27 @@ export function startFixture(port = 0) {
         const scenario = scenarios.get(name)?.shift();
         if (scenario === "error")
           return send({ error: { message: "Simulated review failure" } }, 503);
+        const english = payload.instructions.includes("用英语");
         const findings =
           name === "main_image_review" &&
           ["repair", "retake"].includes(scenario)
             ? [
                 {
                   action: scenario,
-                  location: "瓶身",
-                  reason: "背景遮挡",
-                  suggestion: "清理背景",
+                  location: english ? "Bottle" : "瓶身",
+                  reason: english ? "Background obstruction" : "背景遮挡",
+                  suggestion: english ? "Clean up the background" : "清理背景",
                 },
               ]
             : ["manual", "reject"].includes(scenario)
               ? [
                   {
                     severity: scenario === "manual" ? "uncertain" : "blocking",
-                    location: "瓶身",
-                    evidence: "标识不清",
-                    suggestion: "与原图核对",
+                    location: english ? "Bottle" : "瓶身",
+                    evidence: english ? "Unclear logo" : "标识不清",
+                    suggestion: english
+                      ? "Compare with the original"
+                      : "与原图核对",
                   },
                 ]
               : [];

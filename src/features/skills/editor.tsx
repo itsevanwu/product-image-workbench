@@ -1,5 +1,9 @@
 "use client";
 
+import { skillText } from "@/i18n/skills";
+import { localizeMessage } from "@/i18n/messages";
+import { guideText } from "./guide-text";
+import { useStudio } from "@/i18n/provider";
 import { Button } from "@heroui/react";
 import { useEffect, useState } from "react";
 import Markdown from "react-markdown";
@@ -20,8 +24,7 @@ type SkillList = {
   generationSkills: GenerationSkill[];
   editable: boolean;
 };
-type SkillDraft = Pick<GenerationSkillFields, "markdown"> &
-  Partial<GenerationSkillFields>;
+type SkillDraft = Partial<GenerationSkillFields>;
 const newSkillId = "new-generation-skill";
 const blankDraft: GenerationSkillFields = {
   label: "",
@@ -34,11 +37,12 @@ const skillApi = `${process.env.NEXT_PUBLIC_WORKBENCH_BASE_PATH ?? ""}/api/skill
 
 async function loadSkills(signal?: AbortSignal): Promise<SkillList> {
   const response = await fetch(skillApi, { signal, cache: "no-store" });
-  if (!response.ok) throw new Error("载入失败");
+  if (!response.ok) throw new Error();
   return response.json();
 }
 
 export function SkillEditor() {
+  const { t, locale } = useStudio();
   const [data, setData] = useState<SkillList>();
   const [activeId, setActiveId] = useState("");
   const [drafts, setDrafts] = useState<Record<string, SkillDraft>>({});
@@ -75,20 +79,15 @@ export function SkillEditor() {
       data?.skills[0]);
   const draftId = creating ? newSkillId : (selected?.id ?? "");
   const draft = drafts[draftId];
-  const fields = { ...blankDraft, ...generation, ...draft };
-  const markdown = draft?.markdown ?? selected?.markdown ?? "";
-  const hasChanges =
-    creating ||
-    Boolean(
-      draft &&
-        selected &&
-        (markdown !== selected.markdown ||
-          (generation &&
-            (fields.label !== generation.label ||
-              fields.description !== generation.description ||
-              fields.size !== generation.size ||
-              fields.enabled !== generation.enabled))),
-    );
+  const display = selected && skillText(selected, locale);
+  const original = {
+    ...blankDraft,
+    ...(generation && skillText(generation, locale)),
+    markdown: selected ? guideText(selected, locale) : "",
+  };
+  const fields = { ...original, ...draft };
+  const { markdown } = fields;
+  const hasChanges = creating || Boolean(draft && Object.keys(draft).length);
   const editingDocument = creating || editing;
   const canSave =
     hasChanges &&
@@ -97,13 +96,14 @@ export function SkillEditor() {
       (fields.label.trim() && fields.description.trim()));
 
   function updateDraft(changes: Partial<GenerationSkillFields>) {
-    setDrafts((previous) => ({
-      ...previous,
-      [draftId]: {
-        ...(previous[draftId] ?? { markdown: selected?.markdown ?? "" }),
-        ...changes,
-      },
-    }));
+    // A translation is a view of the shared rule. Only persist edited fields.
+    setDrafts((previous) => {
+      const next = { ...previous[draftId], ...changes };
+      for (const key of Object.keys(changes) as (keyof SkillDraft)[]) {
+        if (changes[key] === original[key]) delete next[key];
+      }
+      return { ...previous, [draftId]: next };
+    });
     setNotice(undefined);
   }
 
@@ -142,8 +142,8 @@ export function SkillEditor() {
       const details =
         creating || generation
           ? {
-              label: fields.label,
-              description: fields.description,
+              label: draft?.label ?? generation?.label,
+              description: draft?.description ?? generation?.description,
               size: fields.size,
               enabled: fields.enabled,
             }
@@ -154,7 +154,7 @@ export function SkillEditor() {
         body: JSON.stringify({
           ...(selected && { id: selected.id, revision: selected.revision }),
           ...details,
-          markdown,
+          markdown: draft?.markdown ?? selected?.markdown,
         }),
       });
       const body = await response.json();
@@ -209,8 +209,10 @@ export function SkillEditor() {
         disabled={saving}
         onClick={() => select(skill.id)}
       >
-        <span>{skill.label}</span>
-        {"enabled" in skill && !skill.enabled && <span>已停用</span>}
+        <span>{skillText(skill, locale).label}</span>
+        {"enabled" in skill && !skill.enabled && (
+          <span>{t.guide.disabled}</span>
+        )}
       </button>
     );
   }
@@ -219,33 +221,33 @@ export function SkillEditor() {
     <main className="workbench-width workbench-page">
       <div className="workbench-title">
         <div>
-          <h1>制作指南</h1>
-          <p>查阅原图审核、修复与各类成片使用的制作说明。</p>
+          <h1>{t.nav.guide}</h1>
+          <p>{t.guide.description}</p>
         </div>
       </div>
       {!selected &&
         !creating &&
         (notice ? (
           <div className="workbench-error" role="alert">
-            {notice.message}
+            {localizeMessage(notice.message, locale)}
             <Button variant="outline" onPress={() => void reload()}>
-              重新载入
+              {t.shared.reload}
             </Button>
           </div>
         ) : (
           <p className="workbench-progress" role="status">
-            正在载入 Skill…
+            {t.guide.loading}
           </p>
         ))}
       {data && (selected || creating) && (
         <div className={styles.layout}>
-          <aside className={styles.list} aria-label="Skill 列表">
+          <aside className={styles.list} aria-label={t.guide.list}>
             <section aria-labelledby="review-skills">
-              <h2 id="review-skills">审核与修复</h2>
+              <h2 id="review-skills">{t.guide.review}</h2>
               {data.skills.map(skillButton)}
             </section>
             <section aria-labelledby="generation-skills">
-              <h2 id="generation-skills">商品套图</h2>
+              <h2 id="generation-skills">{t.guide.shots}</h2>
               {data.generationSkills.map(skillButton)}
               {data.editable && (
                 <button
@@ -255,7 +257,7 @@ export function SkillEditor() {
                   disabled={saving}
                   onClick={() => select(newSkillId)}
                 >
-                  <span>+ 新增生成 Skill</span>
+                  <span>+ {t.guide.new}</span>
                 </button>
               )}
             </section>
@@ -263,7 +265,7 @@ export function SkillEditor() {
           <form
             key={draftId}
             className={styles.editor}
-            aria-label={selected?.label ?? "新增生成 Skill"}
+            aria-label={display?.label ?? t.guide.new}
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
@@ -273,16 +275,16 @@ export function SkillEditor() {
             <div className={styles.heading}>
               {selected ? (
                 <div>
-                  <h2>{selected.label}</h2>
+                  <h2>{display?.label}</h2>
                   {generation && (
                     <p>
                       {aspectRatios[generation.size]} ·{" "}
-                      {generation.enabled ? "已启用" : "已停用"}
+                      {generation.enabled ? t.guide.enabled : t.guide.disabled}
                     </p>
                   )}
                 </div>
               ) : (
-                <h2>新增生成 Skill</h2>
+                <h2>{t.guide.new}</h2>
               )}
               {data.editable && (
                 <div className={styles.actions}>
@@ -294,10 +296,10 @@ export function SkillEditor() {
                       onPress={() => setEditing(!editing)}
                     >
                       {editing
-                        ? "预览"
+                        ? t.guide.preview
                         : generation
-                          ? "编辑 Skill"
-                          : "编辑 Markdown"}
+                          ? t.guide.edit
+                          : t.guide.markdown}
                     </Button>
                   )}
                   {(editingDocument || hasChanges) && (
@@ -307,27 +309,30 @@ export function SkillEditor() {
                       isDisabled={saving || !canSave}
                     >
                       {saving
-                        ? "正在处理…"
+                        ? t.guide.saving
                         : creating
-                          ? "新增 Skill"
-                          : "保存修改"}
+                          ? t.guide.add
+                          : t.guide.save}
                     </Button>
                   )}
                 </div>
               )}
             </div>
+            {editingDocument && (
+              <p className={styles.readOnly}>{t.guide.shared}</p>
+            )}
             {!data.editable && (
-              <p className={styles.readOnly}>此环境提供规则预览，编辑功能在本地开发环境开放。</p>
+              <p className={styles.readOnly}>{t.guide.readOnly}</p>
             )}
             {notice && (
               <div
                 className={notice.error ? "workbench-error" : styles.saved}
                 role={notice.error ? "alert" : "status"}
               >
-                {notice.message}
+                {localizeMessage(notice.message, locale)}
                 {notice.reload && (
                   <Button variant="outline" onPress={() => void reload()}>
-                    重新载入
+                    {t.shared.reload}
                   </Button>
                 )}
               </div>
@@ -335,7 +340,7 @@ export function SkillEditor() {
             {editingDocument && (creating || generation) && (
               <fieldset className={styles.metadata} disabled={saving}>
                 <label>
-                  名称
+                  {t.guide.name}
                   <input
                     value={fields.label}
                     maxLength={maxSkillLabelLength}
@@ -346,7 +351,7 @@ export function SkillEditor() {
                   />
                 </label>
                 <label>
-                  用途说明
+                  {t.guide.purpose}
                   <input
                     value={fields.description}
                     maxLength={maxSkillDescriptionLength}
@@ -357,7 +362,7 @@ export function SkillEditor() {
                   />
                 </label>
                 <label>
-                  画幅
+                  {t.guide.ratio}
                   <select
                     value={fields.size}
                     onChange={(event) =>
@@ -381,13 +386,13 @@ export function SkillEditor() {
                       updateDraft({ enabled: event.currentTarget.checked })
                     }
                   />
-                  参与套图生成
+                  {t.guide.use}
                 </label>
               </fieldset>
             )}
             {editingDocument ? (
               <textarea
-                aria-label="Skill Markdown 正文"
+                aria-label={t.guide.body}
                 className={styles.markdownInput}
                 value={markdown}
                 maxLength={maxSkillMarkdownLength}

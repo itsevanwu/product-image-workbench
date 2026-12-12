@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useStudio } from "@/i18n/provider";
 import type { ProjectAction, ProjectDetail } from "./contracts";
 
 export const apiRoot = `${process.env.NEXT_PUBLIC_WORKBENCH_BASE_PATH ?? ""}/api`;
@@ -13,7 +14,9 @@ export async function readJson<T>(response: Response): Promise<T> {
 }
 
 function message(error: unknown) {
-  return error instanceof Error ? error.message : "连接中断，请重试。";
+  return error instanceof Error && !(error instanceof TypeError)
+    ? error.message
+    : "连接中断，请重试。";
 }
 
 function isProcessing(project?: ProjectDetail) {
@@ -27,6 +30,7 @@ function isProcessing(project?: ProjectDetail) {
 }
 
 export function useProject(id: string) {
+  const { locale } = useStudio();
   const path = `${apiRoot}/projects/${encodeURIComponent(id)}`;
   const [project, setProject] = useState<ProjectDetail>();
   const [error, setError] = useState("");
@@ -117,7 +121,10 @@ export function useProject(id: string) {
   }
   const perform = (action: ProjectAction) =>
     submit("actions", {
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Accept-Language": locale,
+      },
       body: JSON.stringify(action),
     });
   const replaceSource = (image: File) => {

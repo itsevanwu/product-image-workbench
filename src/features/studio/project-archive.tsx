@@ -1,25 +1,15 @@
 "use client";
 
+import { useStudio } from "@/i18n/provider";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { StudioIcon } from "@/components/studio/icon";
-import type { ProjectStage } from "@/features/projects/contracts";
 import { useProjectArchive } from "./use-project-archive";
 import styles from "./studio.module.css";
 
-const stageNames: Record<ProjectStage, string> = {
-  source: "原图审核",
-  production: "套图制作",
-  review: "成片审核",
-  delivered: "已交付",
-};
-const date = new Intl.DateTimeFormat("zh-CN", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
 export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
+  const { t, locale } = useStudio();
   const [draft, setDraft] = useState("");
   const archive = useProjectArchive();
 
@@ -31,7 +21,7 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
     >
       <div className={styles.sectionHead}>
         <div>
-          <h2 id="projects-heading">项目档案</h2>
+          <h2 id="projects-heading">{t.nav.projects}</h2>
         </div>
         <button
           type="button"
@@ -39,11 +29,11 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
           onClick={onCreate}
         >
           <StudioIcon name="plus" width="15" height="15" />
-          新建项目
+          {t.shared.newProject}
         </button>
       </div>
       {(archive.hasProjects || archive.query) && (
-        <search aria-label="搜索项目档案">
+        <search aria-label={t.archive.searchLabel}>
           <form
             className={styles.searchForm}
             onSubmit={(event) => {
@@ -52,18 +42,18 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
             }}
           >
             <label className="sr-only" htmlFor="project-search">
-              按项目名称搜索
+              {t.archive.searchName}
             </label>
             <input
               type="search"
               id="project-search"
-              placeholder="按项目名称搜索"
+              placeholder={t.archive.searchName}
               value={draft}
               maxLength={100}
               onChange={(event) => setDraft(event.currentTarget.value)}
             />
             <button type="submit" className="studio-quiet-button">
-              搜索
+              {t.archive.search}
             </button>
             {(archive.query || draft) && (
               <button
@@ -74,7 +64,7 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
                   archive.search("");
                 }}
               >
-                清除
+                {t.archive.clear}
               </button>
             )}
           </form>
@@ -96,16 +86,20 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
                     sizes="(max-width: 720px) 100vw, 30vw"
                     alt=""
                   />
-                  <span>{stageNames[project.stage]}</span>
+                  <span>{t.stages[project.stage]}</span>
                 </div>
                 <div className={styles.projectBody}>
                   <h3>{project.name}</h3>
                   <p>
                     <time dateTime={project.updatedAt}>
-                      {date.format(new Date(project.updatedAt))}
+                      {new Date(project.updatedAt).toLocaleDateString(locale, {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
                     </time>
                     <span>
-                      已确认 {project.approvedCount} / {project.outputCount} 张
+                      {t.approved(project.approvedCount, project.outputCount)}
                     </span>
                   </p>
                 </div>
@@ -121,19 +115,19 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
           <div aria-live="polite">
             <h3>
               {archive.loading
-                ? "正在打开项目档案…"
+                ? t.archive.loading
                 : archive.error
-                  ? "项目档案暂时无法载入"
+                  ? t.archive.unavailable
                   : archive.query
-                    ? "没有找到匹配的项目"
-                    : "还没有项目"}
+                    ? t.archive.noResults
+                    : t.archive.empty}
             </h3>
             <p>
               {archive.error
-                ? "请检查连接后重新载入。"
+                ? t.archive.check
                 : archive.query
-                  ? "试试更短的名称，或清除搜索查看全部项目。"
-                  : "项目保存在当前浏览器对应的工作区，可随时回来继续制作。"}
+                  ? t.archive.tryAgain
+                  : t.archive.hint}
             </p>
           </div>
           {archive.error && (
@@ -144,7 +138,7 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
                 archive.search(archive.query);
               }}
             >
-              重新载入
+              {t.shared.reload}
             </button>
           )}
         </div>
@@ -153,10 +147,10 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
         <div className={styles.archiveFoot}>
           <span aria-live="polite">
             {archive.loading
-              ? "正在载入更多项目…"
+              ? t.archive.moreLoading
               : archive.error
-                ? "下一页暂时无法载入，已显示的项目仍可打开。"
-                : `已显示 ${archive.projects.length} 个项目`}
+                ? t.archive.moreError
+                : t.shown(archive.projects.length)}
           </span>
           {archive.nextCursor && (
             <button
@@ -165,7 +159,7 @@ export function ProjectArchive({ onCreate }: { onCreate: () => void }) {
               disabled={archive.loading}
               onClick={archive.nextPage}
             >
-              {archive.error ? "重试加载" : "加载更多"}
+              {archive.error ? t.archive.retry : t.archive.more}
             </button>
           )}
         </div>

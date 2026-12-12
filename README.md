@@ -1,68 +1,74 @@
 # 物影工作室
 
-给电商编辑的商品图工作台。上传一张实拍，按上新计划选择要做的图，再把每张成片和原图放在一起看。最后由你决定，哪几张可以交付。
+**简体中文** · [English](README.en.md)　　[进入工作室 ↗](https://wuxuefeng.cloud/workbench/open/zh)（需登录） · [公开预览](https://wuxuefeng.cloud/?lang=zh#work) · [本地运行](#本地运行)
 
-工作室默认使用 `gpt-6.1-terra` 审核商品原图和成片，使用 `gpt-image-2.6-sunburst` 修复原图并按用途生成商品图。
+一瓶香水，明天上新。商品列表要一张方图，首页要一张横幅，标题还得放在左边。你手里只有一张照片。
 
-[进入工作室（需登录）](https://wuxuefeng.cloud/workbench) · [界面预览](#工作室界面) · [走一遍制作流程](#从原图到交付) · [在本地运行](#在本地运行) · [作者主页](https://wuxuefeng.cloud/)
+**物影工作室**让你用这张照片做出几种构图，再把每张图放回原图旁边检查。光可以换个方向，瓶盖的宽度、玻璃的颜色和标签上的「N° 01」都得对得上。
 
-**先看仓库里的三张商品实拍。** 开工前，编辑要判断哪些细节能从照片里核实，哪些需要补拍。
+![琥珀香水的四种构图示意，依次为商品主图、生活场景图、品牌横幅图和社媒广告图](doc/images/amber-four-uses-zh.webp)
 
-| 透明香水瓶 · 看轮廓 | 单色指甲油 · 看裁切 | 四个色号 · 选定商品 |
+## 同一瓶香水，四种拍法
+
+只选这次要用的图，每个用途生成一张。下周要发社媒时，回到同一个项目补选就行。点击图名可以读到完整的制作要求。
+
+| 用途 | 默认画幅 | 我会怎么验图 |
 | --- | --- | --- |
-| ![透明香水瓶放在木纹表面](data/main-image-review-samples/04-transparent-perfume-bottle.jpg) | ![横放的指甲油瓶，瓶盖左端超出画面](data/main-image-review-samples/08-nail-polish-cropped-cap.jpg) | ![四瓶不同色号的指甲油并排陈列](data/main-image-review-samples/12-opi-nail-polish-assortment.jpg) |
-| 透明玻璃的边缘能和木纹分开吗？沿着瓶肩看一圈。 | 瓶盖有一截在画外。要交付完整主图，就需要补拍。 | 如果只上架其中一个色号，先单独拍清那一瓶。 |
+| [商品主图](src/features/product-images/skills/hero.skill.md) | 1:1 · 1024 × 1024 | 缩到手机搜索结果那么小，还能看清瓶型和商标吗？ |
+| [生活场景图](src/features/product-images/skills/lifestyle.skill.md) | 3:2 · 1536 × 1024 | 瓶子真的落在台面上吗？旁边的托盘会让人以为是赠品吗？ |
+| [品牌横幅图](src/features/product-images/skills/banner.skill.md) | 16:9 · 1536 × 864 | 把标题放进左侧四成的空间，文字能读清，右边的瓶子也完整吗？ |
+| [社媒广告图](src/features/product-images/skills/social.skill.md) | 4:5 · 1024 × 1280 | 盖上信息流的顶部和底部，品牌标识还留在画面中间吗？ |
 
-照片从左到右由 Santeri Viinamäki、Romina Campos、Ruth Johnston 拍摄。[样本目录](data/main-image-review-samples/README.md)列有每张照片的来源、许可和另外九张实拍的观察点。
+## 跟着做一遍
 
-## 我们的灵感
+从[琥珀香水样片](public/studio/amber-study.webp)开始，或选一张你有权使用的商品照片。支持单张静态 JPEG、PNG、WebP，最大 8 MB。
 
-我们想从一个编辑手边的小问题出发。一瓶香水准备上新，手里已经有一张能看清瓶身和标签的照片。列表里的小方图要让人一眼认出它，详情页想给人看它放在梳妆台上的样子，活动页还得给标题腾出位置。同一件商品，到了三个地方，摄影师会做三种取舍。
+1. **新建项目。** 拖入照片，给这次上新起个名字。只想知道照片能不能用，也可以从页脚打开「单图预审」，结果不会存入项目。
+2. **开始原图审核。** 背景太乱，可以确认清理范围，修复后再「对照原图复审」。如果瓶盖被裁掉了，就补拍一张，在原项目里换图。
+3. **选两张图。** 下面的项目勾选了「商品主图」和「品牌横幅图」。提交后可以离开页面，稍后从「项目档案」按名称找回来。
 
-还有一些地方，一处都不能变。瓶盖有多宽，玻璃是什么颜色，标签上印的是哪几个字，都要能回到实拍里逐项核对。于是我们把原图留在每个项目里，把用途放在生成按钮前，把「对照原图」放在交付按钮旁。即使只需要一张横幅，也可以只做、只审、只下载这一张。
+![琥珀香氛项目已通过原图审核，右侧勾选了商品主图和品牌横幅图，准备生成两张图](doc/images/project-production.webp)
 
-## 工作室界面
+**最后一步，点「对照原图」。** 打开大图，沿瓶肩看一圈，再读一次标签。终审完成后，由你逐张决定。点「确认可交付」即可下载 WebP。发现问题就「退回此图」，只重做这一张。
 
-界面以暖调纸面与轻盈卡片层次替代硬边分割线，减少视觉割裂。顶部采用悬浮胶囊导航，首页的「新建项目」用来上传本次上新的商品照片，下方以四张流程卡片串联审核、出图、核对与交付，「查看项目档案」可以找回上次做到一半的素材。
+<details>
+<summary>看看工作室首页</summary>
 
-![工作室首页，顶部为胶囊导航，中间左侧是新建项目和查看项目档案入口、右侧是香水样片，下方为四张制作流程卡片](doc/images/studio-home.webp)
+![物影工作室中文版首页，包含新建项目、项目档案、语言切换和制作流程](doc/images/studio-home.webp)
 
-## 四种成片分别怎么用
+</details>
 
-![同一只琥珀色香水瓶的四种构图，从左到右为白底商品主图、梳妆台场景图、左侧留白的横幅和竖版社媒广告图](doc/images/amber-four-uses.webp)
+<details>
+<summary>有几张照片拿不准？试试这三个例子</summary>
 
-每个选中的用途生成一张。下面是工作室内置模板的默认画幅，点击名称可以看完整的制作要求。
-
-| 用途 | 默认尺寸 | 交付前看哪里 |
+| [透明香水瓶](data/main-image-review-samples/04-transparent-perfume-bottle.jpg) | [裁掉瓶盖的指甲油](data/main-image-review-samples/08-nail-polish-cropped-cap.jpg) | [四个色号并排](data/main-image-review-samples/12-opi-nail-polish-assortment.jpg) |
 | --- | --- | --- |
-| [商品主图](src/features/product-images/skills/hero.skill.md) | 1024 × 1024 · 1:1 | 用于列表和搜索。缩到手机缩略图大小，仍应认得商品，四边完整，包装数量正确。 |
-| [生活场景图](src/features/product-images/skills/lifestyle.skill.md) | 1536 × 1024 · 3:2 | 用于详情页。看商品在环境中的比例、接触阴影，以及道具会不会让人误以为随单附送。 |
-| [品牌横幅图](src/features/product-images/skills/banner.skill.md) | 1536 × 864 · 16:9 | 用于首页和活动页。商品放在右侧，左侧约四成留给网页排标题和活动文案。 |
-| [社媒广告图](src/features/product-images/skills/social.skill.md) | 1024 × 1280 · 4:5 | 用于手机信息流。用光线和明暗引导视线，缩小后仍应看得见商品标识。 |
+| 看玻璃边缘能否从木纹中分出来。 | 瓶盖的一部分在画外，需要补拍。 | 如果只卖一个色号，先单独拍清那瓶。 |
 
-## 从原图到交付
+摄影依次为 Santeri Viinamäki、Romina Campos 和 Ruth Johnston。[全部 12 张实拍及许可](data/main-image-review-samples/README.md) · [设计灵感](doc/产品灵感.md)
 
-下面的项目用上方的透明香水瓶实拍作基准。顶部胶囊进度条标出当前所处阶段，左侧基准图卡片随滚动保持可见、方便核对瓶身，右侧用途卡片用画幅标签标出尺寸，当前已勾选商品主图和品牌横幅图，准备生成两张。
+</details>
 
-![透明香水瓶项目的制作页，顶部为四步胶囊进度条，左侧显示已就绪的商品基准图卡片，右侧的四种用途卡片中已勾选商品主图和品牌横幅图](doc/images/project-production.webp)
+## 用到一半，可能会问
 
-1. **建项目，选原图。** 首页点「新建项目」，给这次上新起个名字，上传一张有使用权的静态 JPEG、PNG 或 WebP，最大 8 MB。开始前先确认照片里的商品就是待售的款式和色号。
-2. **确定基准图。** 点「开始原图审核」。审核通过即可选用途。背景或曝光可修时，先确认修复范围，再点「对照原图复审」。若瓶盖被裁掉、标识被手挡住，按审核意见补拍，在原项目换图后重新审核。
-3. **选择这次要做的图。** 工作室显示每种用途的画幅和进度，之后还能补选。某张生成失败可以单独重做。已有图片但终审中断时，点「仅重试终审」可沿用这张图。
-4. **逐张审片，下载 WebP。** 终审完成后点「对照原图」，两边的图片都能打开大图。先看轮廓、颜色和材质，再读商标与包装小字。确认无误点「确认可交付」，有问题点「退回此图」。模型建议退回时，编辑仍可选「仍然保留并交付」，系统会同时保留模型意见和人工决定。放行无需备注，之后可以撤回下载权限，已下载的文件仍由接收者保留。
+**生成成功，终审却断了？** 选「仅重试终审」就能保留已有图片。模型建议退回时，你仍可选择「仍然保留并交付」。项目会同时保留模型意见和人工决定。撤回交付会关闭后续下载，已下载的副本仍然存在。
 
-**回来继续做。** 同一浏览器可在项目档案中按名称搜索，查看图片、审核意见和交付状态。生产站点使用团队入口凭据，项目访问权绑定浏览器 Cookie。清除 Cookie 或换设备会失去原项目入口。首页的「单图预审」适合临时看一张照片，完整制作和交付请从项目进入。
+**为什么换了电脑找不到项目？** 工作室用团队凭据登录，项目访问权则跟随浏览器 Cookie。请用创建项目的浏览器回来，清除 Cookie 会失去原项目入口。上传后工作室会自动校正方向、缩小过大的图片并转成 WebP，拍摄原件请另存。
 
-## 在本地运行
+**中英文可以随时切换吗？** 可以。右上角切换语言，浏览器会记住选择。新审核按提交时的语言返回意见，已有记录和项目名保留原文。内置「制作指南」有双语版本，手动保存的规则由两种界面共用。改动会影响后续调用，请在保存前核对。
 
-准备 Node.js（22.x 从 22.13 起，或 24 及以上）和一个已创建、允许建表的 PostgreSQL 开发库。CI 使用 Node.js 24 和 PostgreSQL 17。在仓库根目录安装依赖，首次配置时复制环境文件。
+## 本地运行
+
+准备 Node.js 22.13+（22.x）或 24 及以上版本，以及一个已创建、允许建表的 PostgreSQL 开发库。仓库的 CI 使用 Node.js 24 和 PostgreSQL 17。
 
 ```bash
+git clone https://github.com/itsevanwu/product-image-workbench.git
+cd product-image-workbench
 npx --yes pnpm@11.25.0 install --frozen-lockfile
 cp -n .env.example .env.dev
 ```
 
-在 `.env.dev` 填入实际的 `DATABASE_URL`。要运行模型审核、修复和生成，还需填入服务端的 `OPENAI_API_KEY`。只建项目、浏览已有档案可以先不配模型密钥。已经初始化仓库专用 Postgres.app 集群的 Mac 可用 `npm run db:dev:start` 唤起该库，其他机器直接连接自己的 PostgreSQL 即可。
+在 `.env.dev` 填好 `DATABASE_URL`。只建项目、浏览档案或编辑指南可以先不填模型密钥。审核、修复和生成需要服务端的 `OPENAI_API_KEY`，图片会发送给配置的模型服务。
 
 ```bash
 npm run db:check
@@ -70,33 +76,38 @@ npm run db:migrate
 npm run dev
 ```
 
-打开[本地工作室](http://127.0.0.1:3000)，可以直接选用上面的实拍样本。开发服务默认只监听本机。
+打开[本地工作室](http://127.0.0.1:3000/open/zh)。如果这台 Mac 已经初始化了仓库专用的 Postgres.app 集群，可以先用 `npm run db:dev:start` 启动它。
 
-### 配置项
+<details>
+<summary>环境变量与默认模型</summary>
 
-| 变量 | 何时设置 |
+| 变量 | 说明 |
 | --- | --- |
-| `DATABASE_URL` | 开发、测试和生产使用独立数据库。运行时和迁移连接同一套环境的库。 |
-| `OPENAI_API_KEY` | 调用模型时图片会发送到配置的模型服务。请先确认素材授权，密钥只保存在服务端。 |
-| `OPENAI_IMAGE_MODEL`、`OPENAI_REVIEW_MODEL` | 账户需要覆盖内置模型名时设置。图像模型需支持编辑、所选尺寸和 WebP 输出，审核模型需支持图像输入与结构化输出。 |
-| `WORKBENCH_USER`、`WORKBENCH_PASSWORD` | 生产站点的 HTTP Basic 凭据，仅经 HTTPS 对外使用。本地开发可将两项留空。 |
-| `WORKBENCH_BASE_PATH` | 构建时设置。现有生产地址使用 `/workbench`，改前缀需要重新构建。 |
-| `WORKBENCH_SKILLS_DIR` | 保存制作规范和审核规则的覆盖文件。可在「制作指南」中在线编辑并保存，部署时把需要保留的规则放在跨版本目录。 |
+| `DATABASE_URL` | 开发、测试和生产分别用独立的数据库。运行与迁移连接同一环境的库。 |
+| `OPENAI_API_KEY` | 只放在服务端。调用前确认你有权把素材交给模型服务处理。 |
+| `OPENAI_REVIEW_MODEL` | 默认 `gpt-6.1-terra`。可换成账户可用且支持图片输入和结构化输出的审核模型。 |
+| `OPENAI_IMAGE_MODEL` | 默认 `gpt-image-2.6-sunburst`。需支持图片编辑、目标尺寸和 WebP 输出。 |
+| `WORKBENCH_USER`、`WORKBENCH_PASSWORD` | 生产站的 HTTP Basic 登录凭据，仅经 HTTPS 使用。本地开发可同时留空。 |
+| `WORKBENCH_BASE_PATH` | 在构建时设置。生产使用 `/workbench`，改变前缀后需要重新构建。 |
+| `WORKBENCH_SKILLS_DIR` | 保存手动编辑的制作规则，默认在 `data/skills`。部署时请使用跨版本保留的目录。 |
+| `WORKBENCH_QUEUE_SWEEP` | standalone 默认巡检队列。有其他进程接管时可设为 `0`。 |
 
-完整示例见 [.env.example](.env.example)。真实数据库连接、模型密钥和入口密码均不应进入 Git 或发布包。
+[查看配置示例](.env.example)。真实密钥、数据库连接和登录密码请留在 Git 和发布包之外。
 
-## 实现与维护
+</details>
 
-| 从哪里读 | 负责什么 |
+## 开发与部署
+
+| 想改什么 | 从哪里开始 |
 | --- | --- |
-| [工作室首页](src/features/studio) · [项目界面](src/features/projects/view) | 建项目、搜索档案、确认基准图、选用途和成片对照。 |
-| [原图审核与修复](src/features/main-image) · [出图与终审](src/features/product-images) | Markdown 制作规范、模型请求、按用途生成，以及原图与成片的核对规则。 |
-| [项目 API](src/app/api/projects) · [任务处理](src/features/projects/server) | 校验项目归属，保存流程状态，调度任务，控制下载权限。 |
-| [数据模型](prisma/schema.prisma) · [SQL 迁移](prisma/migrations) | PostgreSQL 保存审核用原图、修复基准图、成片、模板快照和人工决定。工作台会校正方向并将上传图片转成 WebP，原始拍摄文件请另存。 |
+| 界面与翻译 | [工作室](src/features/studio) · [项目视图](src/features/projects/view) · [中英文文案](src/i18n) |
+| 审核与生成 | [原图审核和修复](src/features/main-image) · [成片模板和终审](src/features/product-images) · [指南编辑器](src/features/skills) |
+| 项目与队列 | [API](src/app/api/projects) · [任务处理](src/features/projects/server) · [数据模型](prisma/schema.prisma) · [迁移](prisma/migrations) |
 
-**任务恢复。** 同一数据库最多同时执行 4 个任务，每个项目最多同时制作 2 张成片。standalone 服务启动后会继续处理未认领的队列，无需让页面保持打开。如果模型调用中途断开，5 分钟租约到期后可重试。候选图已生成时可保留图片、单独重审。需要外部接管队列时，设置 `WORKBENCH_QUEUE_SWEEP=0` 可关闭定时巡检。
+<details>
+<summary>运行和 CI 一致的检查</summary>
 
-**验证。** 下列流程与 [GitHub Actions](.github/workflows/workbench.yml) 一致。集成测试需要提前建立名称以 `_test` 结尾的独立测试库，请把示例连接替换为自己的值。
+先创建库名以 `_test` 结尾的独立测试库，并替换下面的示例连接。
 
 ```bash
 npm run lint
@@ -107,14 +118,25 @@ bash deploy/package-standalone.sh
 TEST_DATABASE_URL=postgresql://USER:PASSWORD@127.0.0.1:5432/studio_test npm run test:workflow
 ```
 
-测试使用本地模型替身，覆盖补拍、修复复审、单张重试、人工放行、撤回、版本冲突、重启恢复和访问隔离。实际画质、商品保真度与耗时需用获授权的素材按[工作流验收清单](doc/工作流验收.md)另行抽检。
+[工作流测试](scripts/testing)通过本地模型替身验证双语入口、补拍与修复、单张重试、人工放行、撤回、版本冲突、重启恢复和访问隔离。画质和商品保真度请用获授权的素材按[验收清单](doc/工作流验收.md)另行检查。
 
-**部署与备份。** 合并到 `main` 会触发现有部署。Ubuntu 主机上由 [systemd](deploy/product-image-workbench.service) 启动 standalone，[Nginx](deploy/workbench.nginx.conf) 通过 HTTPS 转发 `/workbench`。发布前在 `/etc/product-image-workbench/.env.product` 设置独立数据库、模型和入口凭据。Nginx 与应用使用同一组入口凭据，可用 [install-login.py](deploy/install-login.py) 安装或轮换。输入文件权限设为 `0600`，仅含用户名和密码两行环境变量。
+</details>
+
+<details>
+<summary>部署、任务恢复与备份</summary>
+
+[GitHub Actions](.github/workflows/workbench.yml) 在推送到 `dev` 时检查代码，合并到 `main` 后构建并发布。[systemd](deploy/product-image-workbench.service) 启动 standalone，[Nginx](deploy/workbench.nginx.conf) 通过 HTTPS 转发 `/workbench`。生产环境文件为 `/etc/product-image-workbench/.env.product`。
+
+Nginx 和应用使用同一组登录凭据。[安装脚本](deploy/install-login.py)从权限为 `0600` 的文件读取 `WORKBENCH_USER` 和 `WORKBENCH_PASSWORD` 两行。首次安装代理配置后运行 `nginx -t`，检查通过再重载。轮换凭据后重启应用。
 
 ```bash
 sudo python3 deploy/install-login.py < .env.studio-login
 ```
 
-首次安装反向代理配置时先运行 `nginx -t`，检查通过后重载 Nginx。凭据轮换后重启应用以读取新值。[发布脚本](deploy/receive-release.sh)切换版本后检查 `/workbench/api/health`，该接口检查数据库表和生产入口凭据，不调用模型。探活失败会尝试恢复上一版程序，已执行的数据库迁移仍保留。新增迁移时保留已发布的 SQL，并确保上一版程序仍可运行。
+同一数据库最多并行 4 个任务，每个项目最多并行制作 2 张成片。服务重启会继续处理未认领的任务。中断的调用在 5 分钟租约到期后可手动重试。
 
-用 `pg_dump -Fc` 备份项目数据库，并单独备份 `WORKBENCH_SKILLS_DIR`。恢复演练先用 `pg_restore` 写入独立库，再用对应版本的应用打开样片、核对决定和下载权限。数据库备份含私有商品图片，应按生产数据保护。
+[发布脚本](deploy/receive-release.sh)检查 `/workbench/api/health`，确认数据库表和入口配置可用，探活不调用模型。失败时尝试切回上一版程序，已执行的迁移保留。请追加向后兼容的 SQL 迁移，保留已发布的文件。
+
+用 `pg_dump -Fc` 备份项目库，另行备份 `WORKBENCH_SKILLS_DIR`。数据库包含私有图片、模板快照和审核决定。恢复演练用 `pg_restore` 写入独立库，核对图片、决定与下载权限。
+
+</details>

@@ -47,6 +47,7 @@ test("standalone production workflow with a local model and a separate PostgreSQ
         HOSTNAME: "127.0.0.1",
         NODE_ENV: "production",
         DATABASE_URL: database,
+        WORKBENCH_SKILLS_DIR: join(release, "test-skills"),
         WORKBENCH_USER: "tester",
         WORKBENCH_PASSWORD: "local-fixture",
         OPENAI_API_KEY: "fixture-only",
@@ -80,7 +81,32 @@ test("standalone production workflow with a local model and a separate PostgreSQ
   const call = (suffix, init = {}) =>
     fetch(url(suffix), { ...init, headers: { ...headers, ...init.headers } });
   assert.equal((await fetch(url("/api/projects"))).status, 401);
-  assert.equal((await call("/")).status, 200);
+  for (const [code, language] of [
+    ["en", "en"],
+    ["zh", "zh-CN"],
+  ]) {
+    const entry = await call(`/open/${code}`, { redirect: "manual" });
+    assert.equal(entry.status, 307);
+    assert.equal(entry.headers.get("location"), prefix || "/");
+    assert.ok(
+      entry.headers.get("set-cookie").includes(`workbench_locale=${language};`),
+    );
+  }
+  assert.equal((await call("/open/unknown")).status, 404);
+  const home = await call("/");
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /物影工作室/);
+  const english = await call("/review", {
+    headers: { "accept-language": "zh-CN;q=0.5, en-US;q=0.9" },
+  });
+  assert.match(
+    await english.text(),
+    /<title>Quick review · Stillroom Studio<\/title>/,
+  );
+  const preferred = await call("/skills", {
+    headers: { "accept-language": "en", cookie: "workbench_locale=zh-CN" },
+  });
+  assert.match(await preferred.text(), /<title>制作指南 · 物影工作室<\/title>/);
   const source = await sharp({
     create: { width: 80, height: 60, channels: 3, background: "#b69a6c" },
   })
@@ -117,10 +143,13 @@ test("standalone production workflow with a local model and a separate PostgreSQ
   const { project: initial } = await created.json();
   const path = `/api/projects/${initial.id}`;
   const get = async () => (await (await call(path)).json()).project;
-  async function action(data, expected) {
+  async function action(data, expected, locale = "zh-CN") {
     const result = await call(`${path}/actions`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        "accept-language": locale,
+      },
       body: JSON.stringify(data),
     });
     const body = await result.json();
@@ -143,13 +172,39 @@ test("standalone production workflow with a local model and a separate PostgreSQ
       method: "POST",
       body: JSON.stringify({ stage, values }),
     });
+  // A shared guide created in the editor must also appear in the production picker.
+  const custom = {
+    label: "Detail crop",
+    description: "Show the stitching.",
+    size: "1024x1024",
+    enabled: true,
+    markdown: "# Detail crop",
+  };
+  const saved = await call("/api/skills", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(custom),
+  });
+  assert.equal(saved.status, 201);
+  const { skill } = await saved.json();
   const { skills } = await (await call("/api/product-images")).json();
+  assert.equal(
+    skills.find((item) => item.id === skill.id)?.label,
+    custom.label,
+  );
   const [first, second] = skills;
   assert.ok(second);
   await action({ action: "generate", skillIds: [first.id] }, 409);
-  await scenario("main_image_review", ["retake", "repair"]);
+  await scenario("main_image_review", ["repair", "retake", "repair"]);
+  const quick = await call("/api/main-image/review", {
+    method: "POST",
+    body: form(),
+    headers: { "accept-language": "en" },
+  });
+  assert.equal((await quick.json()).repair.note, "Clean up the background");
   await action({ action: "review-source" }, 202);
-  await until((p) => p.sourceStatus === "retake");
+  const retake = await until((p) => p.sourceStatus === "retake");
+  assert.equal(retake.sourceReview.findings[0].location, "瓶身");
   const replaced = await call(`${path}/source`, {
     method: "POST",
     body: form(),
@@ -165,9 +220,10 @@ test("standalone production workflow with a local model and a separate PostgreSQ
     (await fetch(new URL(afterReshoot.sourceUrl, base), { headers })).status,
     200,
   );
-  await action({ action: "review-source" }, 202);
+  await action({ action: "review-source" }, 202, "en");
   const repair = await until((p) => p.sourceStatus === "repairable");
-  await action({ action: "repair-source", note: repair.repairNote }, 202);
+  assert.equal(repair.repairNote, "Clean up the background");
+  await action({ action: "repair-source", note: repair.repairNote }, 202, "en");
   await until((p) => p.sourceStatus === "repaired");
   await action({ action: "review-source" }, 202);
   await until((p) => p.sourceStatus === "ready");
@@ -212,9 +268,10 @@ test("standalone production workflow with a local model and a separate PostgreSQ
     },
     409,
   );
-  await action({ action: "retry-review", skillId: retry.skill.id }, 202);
+  await action({ action: "retry-review", skillId: retry.skill.id }, 202, "en");
   p = await until((p) => p.outputs.some((o) => o.review?.verdict === "reject"));
   const rejected = p.outputs.find((o) => o.skill.id === retry.skill.id);
+  assert.equal(rejected.review.findings[0].evidence, "Unclear logo");
   assert.equal((await call(file(rejected))).status, 409);
   const before = Buffer.from(
     await (
@@ -276,7 +333,13 @@ test("standalone production workflow with a local model and a separate PostgreSQ
       (item) => item.id === initial.id,
     ),
   );
-  const download = await call(file(success));
+  const download = await call(file(success), {
+    headers: { "accept-language": "en-US" },
+  });
+  assert.match(
+    decodeURIComponent(download.headers.get("content-disposition")),
+    /(?:Listing image|Lifestyle shot)\.webp/,
+  );
   assert.equal(download.status, 200);
   assert.match(download.headers.get("content-disposition"), /^attachment/);
   assert.equal(

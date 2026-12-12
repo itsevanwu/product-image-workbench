@@ -1,5 +1,8 @@
 "use client";
 
+import { localizeMessage } from "@/i18n/messages";
+import type { Locale } from "@/i18n/locale";
+import { useStudio } from "@/i18n/provider";
 import { useImageUrl } from "@/components/studio/use-image-url";
 import { Button } from "@heroui/react";
 import { useEffect, useRef, useState } from "react";
@@ -9,11 +12,7 @@ import {
   maxRepairNoteLength,
   type ReviewResult,
 } from "./contracts";
-import {
-  ImagePreview,
-  ReviewReply,
-  UploadPanel,
-} from "./ui-parts";
+import { ImagePreview, ReviewReply, UploadPanel } from "./ui-parts";
 
 type Stage = "review" | "repair" | "comparison";
 
@@ -25,12 +24,6 @@ type Session = {
   comparison?: ReviewResult;
   pending?: Stage;
   error?: { stage: Stage; status: number; message: string };
-};
-
-const progress: Record<Stage, string> = {
-  review: "正在审核原图…",
-  repair: "正在按确认的说明修复图片…",
-  comparison: "正在对照原图复审…",
 };
 
 class OperationError extends Error {
@@ -45,12 +38,14 @@ class OperationError extends Error {
 async function postImage(
   path: "review" | "repair",
   data: FormData,
+  locale: Locale,
   signal: AbortSignal,
 ) {
   const basePath = process.env.NEXT_PUBLIC_WORKBENCH_BASE_PATH ?? "";
   const response = await fetch(`${basePath}/api/main-image/${path}`, {
     method: "POST",
     body: data,
+    headers: { "Accept-Language": locale },
     signal,
   });
   if (!response.ok) {
@@ -63,15 +58,21 @@ async function postImage(
   return response;
 }
 
-async function sendReview(image: File, signal: AbortSignal, reference?: File) {
+async function sendReview(
+  image: File,
+  locale: Locale,
+  signal: AbortSignal,
+  reference?: File,
+) {
   const form = new FormData();
   form.set("image", image);
   if (reference) form.set("reference", reference);
-  const response = await postImage("review", form, signal);
+  const response = await postImage("review", form, locale, signal);
   return (await response.json()) as ReviewResult;
 }
 
 export function MainImageWorkbench() {
+  const { t, locale } = useStudio();
   const [session, setSession] = useState<Session>();
   const [fileError, setFileError] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -126,7 +127,7 @@ export function MainImageWorkbench() {
     const signal = startRequest("review");
     setSession({ source: file, draft: "", pending: "review" });
     try {
-      const review = await sendReview(file, signal);
+      const review = await sendReview(file, locale, signal);
       update(
         { review, draft: review.repair?.note ?? "", pending: undefined },
         signal,
@@ -138,7 +139,7 @@ export function MainImageWorkbench() {
 
   async function compare(candidate: File, source: File, signal: AbortSignal) {
     try {
-      const comparison = await sendReview(candidate, signal, source);
+      const comparison = await sendReview(candidate, locale, signal, source);
       update({ comparison, pending: undefined }, signal);
     } catch (error) {
       report(error, "comparison", signal);
@@ -157,13 +158,13 @@ export function MainImageWorkbench() {
     form.set("note", draft.trim());
 
     try {
-      const response = await postImage("repair", form, signal);
+      const response = await postImage("repair", form, locale, signal);
       const blob = await response.blob();
       if (signal.aborted) return;
       if (blob.type !== "image/webp" || !blob.size) {
         throw new OperationError(502, "修复服务未返回图片，请重试。");
       }
-      const candidate = new File([blob], "修复版.webp", { type: blob.type });
+      const candidate = new File([blob], t.quick.file, { type: blob.type });
       update({ candidate, pending: "comparison" }, signal);
       await compare(candidate, source, signal);
     } catch (error) {
@@ -186,12 +187,12 @@ export function MainImageWorkbench() {
     <main className="workbench-width workbench-page">
       <div className="workbench-title">
         <div>
-          <h1>单图预审</h1>
-          <p>临时检查原图质量。此处结果不会保存，完整制作请在创作空间新建项目。</p>
+          <h1>{t.nav.review}</h1>
+          <p>{t.quick.hint}</p>
         </div>
         {source && (
           <Button variant="outline" onPress={chooseImage}>
-            换图再审
+            {t.quick.another}
           </Button>
         )}
       </div>
@@ -199,7 +200,7 @@ export function MainImageWorkbench() {
         ref={input}
         type="file"
         accept={imageAccept}
-        aria-label="选择商品原图"
+        aria-label={t.shared.choose}
         className="hidden"
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
@@ -209,7 +210,7 @@ export function MainImageWorkbench() {
       />
       {fileError && (
         <p role="alert" className="workbench-error">
-          {fileError}
+          {localizeMessage(fileError, locale)}
         </p>
       )}
       {!source ? (
@@ -222,26 +223,26 @@ export function MainImageWorkbench() {
           <div className={candidate ? "image-comparison" : "image-message"}>
             <ImagePreview
               url={originalUrl}
-              label="原图"
+              label={t.quick.original}
               description={source.name}
             />
-            {candidate && <ImagePreview url={candidateUrl} label="修复版" />}
+            {candidate && (
+              <ImagePreview url={candidateUrl} label={t.quick.result} />
+            )}
           </div>
           {review && (
             <ReviewReply review={review}>
               {!review.repair && review.verdict === "fail" && (
                 <div className="repair-actions">
                   <Button variant="outline" onPress={chooseImage}>
-                    上传补拍图
+                    {t.quick.reshoot}
                   </Button>
                 </div>
               )}
               {showEditor && (
                 <div className="repair-composer">
-                  <label htmlFor="repair-note">修复说明</label>
-                  <p id="repair-help">
-                    可以编辑下面的建议，确认后按你填写的内容修复。
-                  </p>
+                  <label htmlFor="repair-note">{t.quick.note}</label>
+                  <p id="repair-help">{t.quick.edit}</p>
                   <textarea
                     id="repair-note"
                     aria-describedby="repair-help"
@@ -255,7 +256,7 @@ export function MainImageWorkbench() {
                   />
                   {error?.stage === "repair" && (
                     <p role="alert" className="workbench-error">
-                      {error.message}
+                      {localizeMessage(error.message, locale)}
                     </p>
                   )}
                   <div className="repair-actions">
@@ -264,7 +265,7 @@ export function MainImageWorkbench() {
                         variant="outline"
                         onPress={() => void reviewFile(source)}
                       >
-                        重新审核原图
+                        {t.quick.reviewAgain}
                       </Button>
                     ) : (
                       <Button
@@ -272,7 +273,9 @@ export function MainImageWorkbench() {
                         isDisabled={!draft?.trim() || Boolean(pending)}
                         onPress={() => void confirmRepair()}
                       >
-                        {pending === "repair" ? "修复中…" : "确认并修复"}
+                        {pending === "repair"
+                          ? t.quick.processing
+                          : t.quick.confirm}
                       </Button>
                     )}
                   </div>
@@ -283,18 +286,18 @@ export function MainImageWorkbench() {
           {pending && (
             <p role="status" className="workbench-progress">
               <span className="workbench-spinner" aria-hidden="true" />
-              {progress[pending]}
+              {t.progress[pending]}
             </p>
           )}
           {error && error.stage !== "repair" && (
             <div className="workbench-error" role="alert">
-              <p>{error.message}</p>
+              <p>{localizeMessage(error.message, locale)}</p>
               {canRetryReview && (
                 <Button
                   variant="outline"
                   onPress={() => void reviewFile(source)}
                 >
-                  重试审核
+                  {t.quick.retry}
                 </Button>
               )}
               {error.stage === "comparison" && candidate && (
@@ -304,7 +307,7 @@ export function MainImageWorkbench() {
                     void compare(candidate, source, startRequest("comparison"))
                   }
                 >
-                  重试复审
+                  {t.quick.retryComparison}
                 </Button>
               )}
             </div>
@@ -314,7 +317,7 @@ export function MainImageWorkbench() {
               {comparison.verdict === "fail" ? (
                 <div className="repair-actions">
                   <Button variant="outline" onPress={chooseImage}>
-                    换图再审
+                    {t.quick.another}
                   </Button>
                 </div>
               ) : (
@@ -322,9 +325,9 @@ export function MainImageWorkbench() {
                   <a
                     className="workbench-download"
                     href={candidateUrl}
-                    download="修复版.webp"
+                    download={t.quick.file}
                   >
-                    下载修复版
+                    {t.quick.download}
                   </a>
                 )
               )}
