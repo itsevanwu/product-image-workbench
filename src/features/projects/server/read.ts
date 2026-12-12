@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/locale";
+import { skillText } from "@/i18n/skills";
 import type { PoolClient } from "pg";
 import { randomUUID } from "node:crypto";
 import { RequestError } from "@/features/main-image/server/requests";
@@ -204,6 +206,7 @@ export async function getAsset(
   key: string,
   download: boolean,
   requestedVersion: string | null,
+  locale: Locale,
 ) {
   if (download && (key === "source" || key === "base"))
     throw new RequestError(409, "仅可交付已人工批准的成片。");
@@ -225,7 +228,11 @@ export async function getAsset(
     throw new RequestError(409, "请先审核并人工批准这张成片。");
   if (requestedVersion !== null && requestedVersion !== String(asset.version))
     throw new RequestError(409, "这张图片已更新，请重新打开项目。");
-  const name = (asset.label || "product").replace(/[^\p{L}\p{N}\- _]/gu, "_");
+  const { label } = skillText(
+    { id: key, label: asset.label || "product" },
+    locale,
+  );
+  const name = label.replace(/[^\p{L}\p{N}\- _]/gu, "_");
   return new Response(new Uint8Array(asset.image), {
     headers: {
       "content-type": "image/webp",

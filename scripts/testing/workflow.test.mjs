@@ -131,10 +131,13 @@ test("standalone production workflow with a local model and a separate PostgreSQ
   const { project: initial } = await created.json();
   const path = `/api/projects/${initial.id}`;
   const get = async () => (await (await call(path)).json()).project;
-  async function action(data, expected) {
+  async function action(data, expected, locale = "zh-CN") {
     const result = await call(`${path}/actions`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        "accept-language": locale,
+      },
       body: JSON.stringify(data),
     });
     const body = await result.json();
@@ -180,9 +183,16 @@ test("standalone production workflow with a local model and a separate PostgreSQ
   const [first, second] = skills;
   assert.ok(second);
   await action({ action: "generate", skillIds: [first.id] }, 409);
-  await scenario("main_image_review", ["retake", "repair"]);
+  await scenario("main_image_review", ["repair", "retake", "repair"]);
+  const quick = await call("/api/main-image/review", {
+    method: "POST",
+    body: form(),
+    headers: { "accept-language": "en" },
+  });
+  assert.equal((await quick.json()).repair.note, "Clean up the background");
   await action({ action: "review-source" }, 202);
-  await until((p) => p.sourceStatus === "retake");
+  const retake = await until((p) => p.sourceStatus === "retake");
+  assert.equal(retake.sourceReview.findings[0].location, "瓶身");
   const replaced = await call(`${path}/source`, {
     method: "POST",
     body: form(),
@@ -198,9 +208,10 @@ test("standalone production workflow with a local model and a separate PostgreSQ
     (await fetch(new URL(afterReshoot.sourceUrl, base), { headers })).status,
     200,
   );
-  await action({ action: "review-source" }, 202);
+  await action({ action: "review-source" }, 202, "en");
   const repair = await until((p) => p.sourceStatus === "repairable");
-  await action({ action: "repair-source", note: repair.repairNote }, 202);
+  assert.equal(repair.repairNote, "Clean up the background");
+  await action({ action: "repair-source", note: repair.repairNote }, 202, "en");
   await until((p) => p.sourceStatus === "repaired");
   await action({ action: "review-source" }, 202);
   await until((p) => p.sourceStatus === "ready");
@@ -245,9 +256,10 @@ test("standalone production workflow with a local model and a separate PostgreSQ
     },
     409,
   );
-  await action({ action: "retry-review", skillId: retry.skill.id }, 202);
+  await action({ action: "retry-review", skillId: retry.skill.id }, 202, "en");
   p = await until((p) => p.outputs.some((o) => o.review?.verdict === "reject"));
   const rejected = p.outputs.find((o) => o.skill.id === retry.skill.id);
+  assert.equal(rejected.review.findings[0].evidence, "Unclear logo");
   assert.equal((await call(file(rejected))).status, 409);
   const before = Buffer.from(
     await (
@@ -309,7 +321,13 @@ test("standalone production workflow with a local model and a separate PostgreSQ
       (item) => item.id === initial.id,
     ),
   );
-  const download = await call(file(success));
+  const download = await call(file(success), {
+    headers: { "accept-language": "en-US" },
+  });
+  assert.match(
+    decodeURIComponent(download.headers.get("content-disposition")),
+    /(?:Listing image|Lifestyle shot)\.webp/,
+  );
   assert.equal(download.status, 200);
   assert.match(download.headers.get("content-disposition"), /^attachment/);
   assert.equal(

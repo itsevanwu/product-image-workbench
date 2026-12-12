@@ -23,3 +23,11 @@ export function resolveLocale(
   }
   return best;
 }
+
+export function reviewLocale(request: Request): Locale {
+  return resolveLocale(request.headers.get("accept-language"));
+}
+
+export function feedbackLanguage(locale: Locale) {
+  return locale === "en" ? "英语" : "简体中文";
+}

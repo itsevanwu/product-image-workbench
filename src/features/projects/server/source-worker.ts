@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locale";
 import { randomUUID } from "node:crypto";
 import { reviewSourceImage } from "@/features/main-image/server/review";
 import { repairSourceImage } from "@/features/main-image/server/repair";
@@ -19,13 +20,14 @@ export async function processSource(id: string) {
     } = await client.query<{
       source_status: "reviewing" | "repairing";
       source_image: Buffer;
+      review_locale: Locale;
       base_image: Buffer | null;
       repair_note: string | null;
       requested_note: string | null;
     }>(
       `UPDATE workflow_project SET worker_token=$2,lease_until=now()+interval '5 minutes'
     WHERE id=$1 AND worker_token IS NULL AND source_status IN ('reviewing','repairing')
-    RETURNING source_status,source_image,base_image,repair_note,requested_note`,
+    RETURNING source_status,source_image,base_image,repair_note,requested_note,review_locale`,
       [id, token],
     );
     return job;
@@ -41,6 +43,7 @@ export async function processSource(id: string) {
         job.repair_note || "",
         job.requested_note || "",
         skill.markdown,
+        job.review_locale,
         signal,
       );
       await db().query(
@@ -54,6 +57,7 @@ export async function processSource(id: string) {
         { bytes: job.base_image ?? job.source_image, fingerprint: id },
         job.base_image ? { bytes: job.source_image } : undefined,
         skill,
+        job.review_locale,
         signal,
       );
       const { repair, ...review } = result;

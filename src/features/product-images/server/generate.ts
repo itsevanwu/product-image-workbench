@@ -1,3 +1,4 @@
+import { reviewLocale } from "@/i18n/locale";
 import { toFile } from "openai";
 import { renderProductImage } from "./render";
 import {
@@ -103,6 +104,7 @@ export async function generateProductImages(request: Request) {
           source: source.bytes,
           candidate: candidate.bytes,
           generation: skill,
+          locale: reviewLocale(request),
           skill: reviewSkill,
           signal,
         });

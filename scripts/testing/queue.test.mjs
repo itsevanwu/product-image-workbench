@@ -65,12 +65,19 @@ test("a restarted standalone worker resumes unclaimed jobs and preserves interru
     [sourceId, outputId, owner, bytes],
   );
   await db.query(
-    `INSERT INTO workflow_output(project_id,skill_id,skill,status,image,worker_token,lease_until) VALUES
-    ($1,$2,$3,'queued',NULL,NULL,NULL),
-    ($1,'old-candidate',$3,'reviewing',$4,$5,now()-interval '1 minute')`,
+    `INSERT INTO workflow_output(project_id,skill_id,skill,status,image,worker_token,lease_until,review_locale) VALUES
+    ($1,$2,$3,'queued',NULL,NULL,NULL,'en'),
+    ($1,'old-candidate',$3,'reviewing',$4,$5,now()-interval '1 minute','zh-CN')`,
     [outputId, skill.id, skill, bytes, randomUUID()],
   );
 
+  await fetch(`http://127.0.0.1:${provider.address().port}/__scenario`, {
+    method: "POST",
+    body: JSON.stringify({
+      stage: "product_image_final_review",
+      values: ["manual"],
+    }),
+  });
   const modelCalls = [];
   provider.on("request", (request) => modelCalls.push(request.url));
   server = spawn(process.execPath, [".next/standalone/server.js"], {
@@ -101,7 +108,7 @@ test("a restarted standalone worker resumes unclaimed jobs and preserves interru
       [sourceId],
     );
     const { rows } = await db.query(
-      "SELECT skill_id,status,image,version FROM workflow_output WHERE project_id=$1",
+      "SELECT skill_id,status,image,version,review FROM workflow_output WHERE project_id=$1",
       [outputId],
     );
     const old = rows.find((row) => row.skill_id === "old-candidate"),
@@ -113,6 +120,7 @@ test("a restarted standalone worker resumes unclaimed jobs and preserves interru
     ) {
       assert.deepEqual(old.image, bytes);
       assert.equal(fresh.version, 4);
+      assert.equal(fresh.review.findings[0].evidence, "Unclear logo");
       assert.equal(
         modelCalls.filter((path) => path === "/v1/images/edits").length,
         1,

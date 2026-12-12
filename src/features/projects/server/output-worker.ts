@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locale";
 import { randomUUID } from "node:crypto";
 import { toFile } from "openai";
 import {
@@ -15,6 +16,7 @@ import { lockProject, touch } from "./read";
 
 type OutputJob = {
   skill_id: string;
+  review_locale: Locale;
   skill: GenerationSkill;
   image: Buffer | null;
   source: Buffer;
@@ -34,7 +36,7 @@ async function claimOutput(id: string, token: string) {
     ) UPDATE workflow_output o SET worker_token=$2,lease_until=now()+interval '5 minutes',
       status=CASE WHEN o.image IS NULL THEN 'generating' ELSE 'reviewing' END
       FROM target t,workflow_project p WHERE o.project_id=$1 AND o.skill_id=t.skill_id AND p.id=$1
-      RETURNING o.skill_id,o.skill,o.image,coalesce(p.base_image,p.source_image) AS source,p.source_image AS original`,
+      RETURNING o.skill_id,o.skill,o.image,o.review_locale,coalesce(p.base_image,p.source_image) AS source,p.source_image AS original`,
       [id, token],
     );
     return job;
@@ -88,6 +90,7 @@ async function processOutput(id: string, token: string, job: OutputJob) {
       source: job.original,
       candidate,
       generation: job.skill,
+      locale: job.review_locale,
       skill: await getSkill(productImageReviewSkill),
       signal: AbortSignal.timeout(75_000),
     });

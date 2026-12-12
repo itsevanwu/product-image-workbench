@@ -1,6 +1,7 @@
 "use client";
 
 import { localizeMessage } from "@/i18n/messages";
+import type { Locale } from "@/i18n/locale";
 import { useStudio } from "@/i18n/provider";
 import { useImageUrl } from "@/components/studio/use-image-url";
 import { Button } from "@heroui/react";
@@ -37,12 +38,14 @@ class OperationError extends Error {
 async function postImage(
   path: "review" | "repair",
   data: FormData,
+  locale: Locale,
   signal: AbortSignal,
 ) {
   const basePath = process.env.NEXT_PUBLIC_WORKBENCH_BASE_PATH ?? "";
   const response = await fetch(`${basePath}/api/main-image/${path}`, {
     method: "POST",
     body: data,
+    headers: { "Accept-Language": locale },
     signal,
   });
   if (!response.ok) {
@@ -55,11 +58,16 @@ async function postImage(
   return response;
 }
 
-async function sendReview(image: File, signal: AbortSignal, reference?: File) {
+async function sendReview(
+  image: File,
+  locale: Locale,
+  signal: AbortSignal,
+  reference?: File,
+) {
   const form = new FormData();
   form.set("image", image);
   if (reference) form.set("reference", reference);
-  const response = await postImage("review", form, signal);
+  const response = await postImage("review", form, locale, signal);
   return (await response.json()) as ReviewResult;
 }
 
@@ -119,7 +127,7 @@ export function MainImageWorkbench() {
     const signal = startRequest("review");
     setSession({ source: file, draft: "", pending: "review" });
     try {
-      const review = await sendReview(file, signal);
+      const review = await sendReview(file, locale, signal);
       update(
         { review, draft: review.repair?.note ?? "", pending: undefined },
         signal,
@@ -131,7 +139,7 @@ export function MainImageWorkbench() {
 
   async function compare(candidate: File, source: File, signal: AbortSignal) {
     try {
-      const comparison = await sendReview(candidate, signal, source);
+      const comparison = await sendReview(candidate, locale, signal, source);
       update({ comparison, pending: undefined }, signal);
     } catch (error) {
       report(error, "comparison", signal);
@@ -150,7 +158,7 @@ export function MainImageWorkbench() {
     form.set("note", draft.trim());
 
     try {
-      const response = await postImage("repair", form, signal);
+      const response = await postImage("repair", form, locale, signal);
       const blob = await response.blob();
       if (signal.aborted) return;
       if (blob.type !== "image/webp" || !blob.size) {

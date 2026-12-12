@@ -1,3 +1,4 @@
+import { reviewLocale } from "@/i18n/locale";
 import type { NextRequest } from "next/server";
 import { applyAction } from "@/features/projects/server/actions";
 import { dispatch } from "@/features/projects/server/dispatch";
@@ -16,7 +17,7 @@ export async function POST(
     const { id } = await ctx.params;
     const hash = requireOwner(request, id);
     const action = await readAction(request);
-    const project = await applyAction(id, hash, action);
+    const project = await applyAction(id, hash, action, reviewLocale(request));
     dispatch(project);
     return json(
       { project },
