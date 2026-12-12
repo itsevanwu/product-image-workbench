@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { en } from "./en";
-import { type Locale, localeCookie } from "./locale";
+import { type Locale, localeCookie, localeMaxAge, studioPath } from "./locale";
 import { zh } from "./zh";
 
 const StudioLocale = createContext<{
@@ -29,9 +29,8 @@ export function LocaleProvider({
   }, [locale]);
 
   function changeLocale(next: Locale) {
-    const path = process.env.NEXT_PUBLIC_WORKBENCH_BASE_PATH || "/";
     // biome-ignore lint/suspicious/noDocumentCookie: persist the fixed locale before the next navigation, including on browsers without Cookie Store.
-    document.cookie = `${localeCookie}=${next}; Path=${path}; Max-Age=31536000; SameSite=Lax`;
+    document.cookie = `${localeCookie}=${next}; Path=${studioPath}; Max-Age=${localeMaxAge}; SameSite=Lax`;
     setLocale(next);
   }
 

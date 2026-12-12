@@ -81,6 +81,18 @@ test("standalone production workflow with a local model and a separate PostgreSQ
   const call = (suffix, init = {}) =>
     fetch(url(suffix), { ...init, headers: { ...headers, ...init.headers } });
   assert.equal((await fetch(url("/api/projects"))).status, 401);
+  for (const [code, language] of [
+    ["en", "en"],
+    ["zh", "zh-CN"],
+  ]) {
+    const entry = await call(`/open/${code}`, { redirect: "manual" });
+    assert.equal(entry.status, 307);
+    assert.equal(entry.headers.get("location"), prefix || "/");
+    assert.ok(
+      entry.headers.get("set-cookie").includes(`workbench_locale=${language};`),
+    );
+  }
+  assert.equal((await call("/open/unknown")).status, 404);
   const home = await call("/");
   assert.equal(home.status, 200);
   assert.match(await home.text(), /物影工作室/);

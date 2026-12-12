@@ -1,5 +1,7 @@
 export type Locale = "zh-CN" | "en";
 export const localeCookie = "workbench_locale";
+export const studioPath = process.env.NEXT_PUBLIC_WORKBENCH_BASE_PATH || "/";
+export const localeMaxAge = 60 * 60 * 24 * 365;
 
 export function resolveLocale(
   acceptLanguage: string | null,
